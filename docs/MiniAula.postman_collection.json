@@ -1,0 +1,487 @@
+{
+  "info": {
+    "name": "MiniAula API",
+    "_postman_id": "a7e1c4b0-9f32-4c6e-8d2a-1b4c5e6f7a89",
+    "description": "Colección Postman v2.1 completa para la API REST de MiniAula (Ingeniería Web 2). Incluye variables de colección (baseUrl, token) y ejemplos JSON válidos según los esquemas Zod del backend.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api", "type": "string" },
+    { "key": "token", "value": "", "type": "string" },
+    { "key": "cursoId", "value": "1", "type": "string" },
+    { "key": "leccionId", "value": "1", "type": "string" },
+    { "key": "cuestionarioId", "value": "5", "type": "string" },
+    { "key": "preguntaId", "value": "1", "type": "string" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{token}}", "type": "string" }
+    ]
+  },
+  "item": [
+    {
+      "name": "1. Sistema",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Autenticación",
+      "item": [
+        {
+          "name": "Registrar usuario",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Ana Pérez\",\n  \"email\": \"ana.perez@example.com\",\n  \"password\": \"ClaveSegura123\",\n  \"rol\": \"estudiante\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Iniciar sesión (guarda token automáticamente)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json();",
+                  "  if (data.token) pm.collectionVariables.set('token', data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"estudiante.demo1@example.com\",\n  \"password\": \"DemoPass123!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Perfil de usuario",
+      "item": [
+        {
+          "name": "Consultar mi perfil",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "me"]
+            }
+          }
+        },
+        {
+          "name": "Editar mi perfil",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Estudiante Demo Actualizado\",\n  \"email\": \"estudiante.demo1@example.com\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "me"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Catálogo público",
+      "item": [
+        {
+          "name": "Listar cursos publicados (búsqueda, filtro y paginación)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cursos?q=&categoria=&page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["cursos"],
+              "query": [
+                { "key": "q", "value": "" },
+                { "key": "categoria", "value": "" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Detalle público de un curso (con temario sin contenido)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cursos/{{cursoId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["cursos", "{{cursoId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Estudiante — Inscripciones y Progreso",
+      "item": [
+        {
+          "name": "Inscribirse en un curso publicado",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cursos/{{cursoId}}/inscripcion",
+              "host": ["{{baseUrl}}"],
+              "path": ["cursos", "{{cursoId}}", "inscripcion"]
+            }
+          }
+        },
+        {
+          "name": "Listar mis inscripciones con avance",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/inscripciones/mias",
+              "host": ["{{baseUrl}}"],
+              "path": ["inscripciones", "mias"]
+            }
+          }
+        },
+        {
+          "name": "Consultar progreso detallado de un curso",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cursos/{{cursoId}}/progreso",
+              "host": ["{{baseUrl}}"],
+              "path": ["cursos", "{{cursoId}}", "progreso"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Estudiante — Aprendizaje y Cuestionarios",
+      "item": [
+        {
+          "name": "Ver lección desbloqueada (403 si está bloqueada)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/lecciones/{{leccionId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["lecciones", "{{leccionId}}"]
+            }
+          }
+        },
+        {
+          "name": "Marcar lección de contenido como completada",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/lecciones/{{leccionId}}/completar",
+              "host": ["{{baseUrl}}"],
+              "path": ["lecciones", "{{leccionId}}", "completar"]
+            }
+          }
+        },
+        {
+          "name": "Rendir cuestionario (enviar intento)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"respuestas\": [\n    { \"preguntaId\": 1, \"indiceOpcion\": 0 },\n    { \"preguntaId\": 2, \"indiceOpcion\": 1 }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/lecciones/{{cuestionarioId}}/intentos",
+              "host": ["{{baseUrl}}"],
+              "path": ["lecciones", "{{cuestionarioId}}", "intentos"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Instructor — Cursos y Estadísticas",
+      "item": [
+        {
+          "name": "Listar mis cursos (instructor)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/instructor/cursos?page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["instructor", "cursos"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" },
+                { "key": "estado", "value": "publicado", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Crear curso (en borrador)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Node.js desde cero\",\n  \"descripcion\": \"Aprende a crear APIs REST profesionales con Express y Sequelize.\",\n  \"categoria\": \"Programacion\",\n  \"nivel\": \"Básico\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/cursos",
+              "host": ["{{baseUrl}}"],
+              "path": ["cursos"]
+            }
+          }
+        },
+        {
+          "name": "Editar curso propio",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Node.js y Express desde cero\",\n  \"nivel\": \"Intermedio\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/cursos/{{cursoId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["cursos", "{{cursoId}}"]
+            }
+          }
+        },
+        {
+          "name": "Publicar o archivar curso",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"publicado\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/cursos/{{cursoId}}/estado",
+              "host": ["{{baseUrl}}"],
+              "path": ["cursos", "{{cursoId}}", "estado"]
+            }
+          }
+        },
+        {
+          "name": "Eliminar curso (solo si no tiene inscritos)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cursos/{{cursoId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["cursos", "{{cursoId}}"]
+            }
+          }
+        },
+        {
+          "name": "Resumen estadístico del curso",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/instructor/cursos/{{cursoId}}/resumen",
+              "host": ["{{baseUrl}}"],
+              "path": ["instructor", "cursos", "{{cursoId}}", "resumen"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Instructor — Lecciones y Orden",
+      "item": [
+        {
+          "name": "Crear lección de contenido",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Introducción a Express\",\n  \"contenido\": \"En esta lección configuramos nuestro primer servidor HTTP con Express.\",\n  \"videoUrl\": \"https://www.youtube.com/watch?v=dQw4w9WgXcQ\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/cursos/{{cursoId}}/lecciones",
+              "host": ["{{baseUrl}}"],
+              "path": ["cursos", "{{cursoId}}", "lecciones"]
+            }
+          }
+        },
+        {
+          "name": "Editar lección de contenido",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Introducción a Express 5\",\n  \"contenido\": \"Contenido actualizado de la lección.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/lecciones/{{leccionId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["lecciones", "{{leccionId}}"]
+            }
+          }
+        },
+        {
+          "name": "Eliminar lección de contenido",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/lecciones/{{leccionId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["lecciones", "{{leccionId}}"]
+            }
+          }
+        },
+        {
+          "name": "Reordenar lecciones de un curso",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lecciones\": [2, 1, 3, 4, 5]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/cursos/{{cursoId}}/lecciones/orden",
+              "host": ["{{baseUrl}}"],
+              "path": ["cursos", "{{cursoId}}", "lecciones", "orden"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. Instructor — Cuestionarios y Preguntas",
+      "item": [
+        {
+          "name": "Crear cuestionario en un curso",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Evaluación final\",\n  \"notaMinima\": 70\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/cursos/{{cursoId}}/cuestionarios",
+              "host": ["{{baseUrl}}"],
+              "path": ["cursos", "{{cursoId}}", "cuestionarios"]
+            }
+          }
+        },
+        {
+          "name": "Listar preguntas de un cuestionario",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cuestionarios/{{cuestionarioId}}/preguntas",
+              "host": ["{{baseUrl}}"],
+              "path": ["cuestionarios", "{{cuestionarioId}}", "preguntas"]
+            }
+          }
+        },
+        {
+          "name": "Crear pregunta en cuestionario",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enunciado\": \"¿Qué método HTTP se usa para crear un recurso?\",\n  \"opciones\": [\"GET\", \"POST\", \"PUT\", \"DELETE\"],\n  \"indiceCorrecto\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/cuestionarios/{{cuestionarioId}}/preguntas",
+              "host": ["{{baseUrl}}"],
+              "path": ["cuestionarios", "{{cuestionarioId}}", "preguntas"]
+            }
+          }
+        },
+        {
+          "name": "Editar pregunta",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enunciado\": \"¿Qué código HTTP indica que un recurso fue creado?\",\n  \"opciones\": [\"200 OK\", \"201 Created\", \"404 Not Found\"],\n  \"indiceCorrecto\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/preguntas/{{preguntaId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["preguntas", "{{preguntaId}}"]
+            }
+          }
+        },
+        {
+          "name": "Eliminar pregunta",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/preguntas/{{preguntaId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["preguntas", "{{preguntaId}}"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

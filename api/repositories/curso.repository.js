@@ -214,3 +214,37 @@ export const eliminarCursoConContenido = async (
     });
 
 };
+
+// Buscar un curso con sus lecciones completas
+export const buscarPorIdConLecciones = async (cursoId) => {
+
+    return await Curso.findByPk(cursoId, {
+
+        include: [
+            {
+                model: Leccion,
+                as: 'lecciones',
+
+                attributes: [
+                    'id',
+                    'titulo',
+                    'tipo',
+                    'contenido',
+                    'videoUrl',
+                    'orden',
+                    'notaMinima'
+                ]
+            }
+        ],
+
+        order: [
+            [
+                { model: Leccion, as: 'lecciones' },
+                'orden',
+                'ASC'
+            ]
+        ]
+
+    });
+
+};

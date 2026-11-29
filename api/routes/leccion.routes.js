@@ -47,6 +47,16 @@ leccionesDeCurso.put(
     reordenarLecciones
 );
 
+// Reordenar lecciones mediante PATCH
+// Metodo solicitado en el contrato del docente
+leccionesDeCurso.patch(
+    '/:id/lecciones/orden',
+    autenticar,
+    autorizarRoles('instructor'),
+    validar(reordenarLeccionesSchema),
+    reordenarLecciones
+);
+
 // Editar una lección
 lecciones.put(
     '/:id',

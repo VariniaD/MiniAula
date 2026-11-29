@@ -69,7 +69,7 @@ router.get(
 );
 
 // Validar el identificador para consultar estadisticas
-const validarIdResumen = (req, res, next) => {
+const validarIdCurso = (req, res, next) => {
 
     const resultado = z.coerce.number()
         .int()
@@ -92,8 +92,17 @@ router.get(
     '/cursos/:id/resumen',
     autenticar,
     autorizarRoles('instructor'),
-    validarIdResumen,
+    validarIdCurso,
     estadisticaController.obtenerResumenCurso
+);
+
+// Consultar curso y lecciones completas del instructor
+router.get(
+    '/cursos/:id',
+    autenticar,
+    autorizarRoles('instructor'),
+    validarIdCurso,
+    cursoController.obtenerCursoInstructor
 );
 
 export default router;
