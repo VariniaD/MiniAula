@@ -5,14 +5,22 @@ import {
   BookOpen,
   ChevronLeft,
   ChevronRight,
+  Layers,
   Loader2,
   RotateCcw,
   Search,
+  User,
+  X,
 } from 'lucide-react';
 import { useFetch } from '../hooks/useFetch';
 import { getCursosRequest } from '../services/api';
 
 const LIMITE_POR_PAGINA = 9;
+
+function textoLecciones(total) {
+  const count = Number(total) || 0;
+  return count === 1 ? '1 lección' : `${count} lecciones`;
+}
 
 function CursoCard({ curso }) {
   return (
@@ -38,7 +46,17 @@ function CursoCard({ curso }) {
       <p className="mt-1 line-clamp-3 flex-1 text-sm text-slate-600">
         {curso.descripcion}
       </p>
-      <span className="mt-4 text-sm font-medium text-indigo-600">Ver detalle →</span>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs text-slate-500">
+        <span className="inline-flex min-w-0 items-center gap-1.5">
+          <User className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+          <span className="truncate">{curso.instructor?.nombre || 'Instructor'}</span>
+        </span>
+        <span className="inline-flex shrink-0 items-center gap-1 font-medium text-slate-600">
+          <Layers className="h-3.5 w-3.5 text-indigo-500" />
+          {textoLecciones(curso.totalLecciones)}
+        </span>
+      </div>
+      <span className="mt-3 text-sm font-medium text-indigo-600">Ver detalle →</span>
     </Link>
   );
 }
@@ -77,12 +95,21 @@ export function CatalogoPage() {
   );
 
   const cursos = Array.isArray(data?.datos) ? data.datos : [];
-  const totalPaginas = data?.paginacion?.totalPaginas ?? 1;
+  const paginaActual = data?.paginacion?.pagina ?? page;
+  const totalPaginas = data?.paginacion?.totalPaginas ?? 0;
+  const hayFiltros = Boolean(filtros.q || filtros.categoria);
 
   const handleSubmit = (event) => {
     event.preventDefault();
     setPage(1);
     setFiltros({ q: busqueda.trim(), categoria: categoriaInput.trim() });
+  };
+
+  const handleLimpiarFiltros = () => {
+    setBusqueda('');
+    setCategoriaInput('');
+    setPage(1);
+    setFiltros({ q: '', categoria: '' });
   };
 
   return (
@@ -121,12 +148,25 @@ export function CatalogoPage() {
             className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
           />
         </label>
-        <button
-          type="submit"
-          className="inline-flex cursor-pointer items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-xs transition-colors hover:bg-indigo-700"
-        >
-          Buscar
-        </button>
+        <div className="flex gap-2">
+          <button
+            type="submit"
+            className="inline-flex flex-1 cursor-pointer items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-xs transition-colors hover:bg-indigo-700 sm:flex-none"
+          >
+            Buscar
+          </button>
+          {hayFiltros && (
+            <button
+              type="button"
+              onClick={handleLimpiarFiltros}
+              aria-label="Limpiar filtros"
+              className="inline-flex cursor-pointer items-center justify-center gap-1 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50"
+            >
+              <X className="h-4 w-4" />
+              <span className="sm:hidden">Limpiar</span>
+            </button>
+          )}
+        </div>
       </form>
 
       {loading && (
@@ -178,19 +218,19 @@ export function CatalogoPage() {
               <button
                 type="button"
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                disabled={page <= 1}
+                disabled={paginaActual <= 1}
                 className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <ChevronLeft className="h-4 w-4" />
                 Anterior
               </button>
               <span className="text-sm text-slate-600">
-                Página {page} de {totalPaginas}
+                Página {paginaActual} de {totalPaginas}
               </span>
               <button
                 type="button"
                 onClick={() => setPage((p) => Math.min(totalPaginas, p + 1))}
-                disabled={page >= totalPaginas}
+                disabled={paginaActual >= totalPaginas}
                 className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Siguiente
