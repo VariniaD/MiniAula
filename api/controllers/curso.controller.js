@@ -159,3 +159,23 @@ export const eliminarCurso = async (req, res, next) => {
     }
 
 };
+
+// Consultar un curso completo del instructor
+export const obtenerCursoInstructor = async (req, res, next) => {
+
+    try {
+
+        const curso = await cursoService.obtenerCursoInstructor(
+            req.params.id,
+            req.usuario.id
+        );
+
+        return res.status(200).json(curso);
+
+    } catch (error) {
+
+        next(error);
+
+    }
+
+};
