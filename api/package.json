@@ -7,7 +7,8 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "nodemon index.js",
     "start": "node index.js",
-    "seed:demo": "node seeds/demo.js"
+    "seed:demo": "node seeds/demo.js",
+    "db:migrate": "sequelize-cli db:migrate --config config/config.cjs --migrations-path migrations --env development"
   },
   "keywords": [],
   "type": "module",
