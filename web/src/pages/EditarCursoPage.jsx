@@ -653,6 +653,13 @@ export function EditarCursoPage() {
             No se pudo abrir el editor
           </h1>
           <p className="mt-1 text-sm text-slate-600">{errorCarga}</p>
+          <button
+            type="button"
+            onClick={cargarCurso}
+            className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          >
+            Reintentar
+          </button>
         </div>
       </section>
     );
@@ -732,7 +739,7 @@ export function EditarCursoPage() {
       {/* Grid principal: Datos del curso + Gestor de lecciones */}
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Sección 1: Formulario de edición del curso */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs sm:p-6 lg:col-span-5">
+        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs sm:p-6 lg:col-span-5">
           <div className="flex items-center gap-2 text-slate-900">
             <PencilLine className="h-5 w-5 text-indigo-600" />
             <h2 className="text-base font-semibold">Datos del curso</h2>
@@ -851,7 +858,7 @@ export function EditarCursoPage() {
         </div>
 
         {/* Sección 2: Editor de lecciones y reordenamiento */}
-        <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs sm:p-6 lg:col-span-7">
+        <div className="min-w-0 space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs sm:p-6 lg:col-span-7">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-base font-semibold text-slate-900">

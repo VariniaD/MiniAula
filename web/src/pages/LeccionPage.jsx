@@ -455,7 +455,9 @@ export function LeccionPage() {
           {/* Panel principal de la lección o aviso 403/error */}
           <div
             className={
-              progresoCurso ? 'space-y-6 lg:col-span-8' : 'space-y-6 lg:col-span-12'
+              progresoCurso
+                ? 'min-w-0 space-y-6 lg:col-span-8'
+                : 'min-w-0 space-y-6 lg:col-span-12'
             }
           >
             {/* Error 403 (lección bloqueada o no inscrito) u otro error */}
@@ -485,6 +487,17 @@ export function LeccionPage() {
                 </p>
 
                 <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                  {errorAcceso.status !== 403 && (
+                    <button
+                      type="button"
+                      onClick={cargarDatos}
+                      className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-indigo-700"
+                    >
+                      <RotateCcw className="h-4 w-4" />
+                      <span>Reintentar</span>
+                    </button>
+                  )}
+
                   {leccionDesbloqueadaSugerida &&
                     Number(leccionDesbloqueadaSugerida.id) !== leccionIdNum && (
                       <Link
@@ -566,7 +579,7 @@ export function LeccionPage() {
                   ))}
 
                 {/* Contenido de texto */}
-                <div className="whitespace-pre-line text-sm leading-relaxed text-slate-700 sm:text-base">
+                <div className="break-words whitespace-pre-line text-sm leading-relaxed text-slate-700 sm:text-base">
                   {leccion.contenido}
                 </div>
 

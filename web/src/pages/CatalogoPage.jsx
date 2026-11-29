@@ -26,7 +26,7 @@ function CursoCard({ curso }) {
   return (
     <Link
       to={`/cursos/${curso.id}`}
-      className="group flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs transition hover:border-indigo-200 hover:shadow-sm"
+      className="group flex h-full min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs transition hover:border-indigo-200 hover:shadow-sm"
     >
       <div className="flex flex-wrap items-center gap-2">
         {curso.categoria && (
@@ -213,7 +213,7 @@ export function CatalogoPage() {
           {totalPaginas > 1 && (
             <nav
               aria-label="Paginación del catálogo"
-              className="flex items-center justify-center gap-3"
+              className="flex flex-wrap items-center justify-center gap-3"
             >
               <button
                 type="button"

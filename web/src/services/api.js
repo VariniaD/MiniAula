@@ -101,6 +101,18 @@ export async function registerRequest({ nombre, email, password, rol }) {
   return data;
 }
 
+// GET /users/me -> datos del perfil autenticado
+export async function getPerfilRequest() {
+  const { data } = await api.get('/users/me');
+  return data;
+}
+
+// PUT /users/me -> actualizar nombre y/o email del perfil autenticado
+export async function actualizarPerfilRequest({ nombre, email }) {
+  const { data } = await api.put('/users/me', { nombre, email });
+  return data;
+}
+
 // ---------- Servicios de cursos e inscripciones (docs/contrato-api.md §3.4 - §3.7) ----------
 
 // GET /cursos?q=&categoria=&page=&limit= -> { datos, paginacion }
@@ -156,6 +168,12 @@ export async function cambiarEstadoCursoRequest(id, estado) {
 // DELETE /cursos/:id -> eliminar curso sin estudiantes inscritos
 export async function eliminarCursoRequest(id) {
   const { data } = await api.delete(`/cursos/${id}`);
+  return data;
+}
+
+// GET /instructor/cursos/:id/resumen -> métricas del curso para el instructor
+export async function getResumenCursoRequest(id) {
+  const { data } = await api.get(`/instructor/cursos/${id}/resumen`);
   return data;
 }
 
