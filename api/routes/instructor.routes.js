@@ -8,6 +8,8 @@ import AppError from '../utils/AppError.js';
 
 import * as cursoController from '../controllers/curso.controller.js';
 
+import * as estadisticaController from '../controllers/estadistica.controller.js';
+
 const router = Router();
 
 // Validar los parámetros del listado
@@ -64,6 +66,34 @@ router.get(
     autorizarRoles('instructor'),
     validarListado,
     cursoController.listarCursosInstructor
+);
+
+// Validar el identificador para consultar estadisticas
+const validarIdResumen = (req, res, next) => {
+
+    const resultado = z.coerce.number()
+        .int()
+        .positive()
+        .safeParse(req.params.id);
+
+    if (!resultado.success) {
+        return next(
+            new AppError('ID de curso invalido', 400)
+        );
+    }
+
+    next();
+
+};
+
+
+// Consultar el resumen estadistico de un curso
+router.get(
+    '/cursos/:id/resumen',
+    autenticar,
+    autorizarRoles('instructor'),
+    validarIdResumen,
+    estadisticaController.obtenerResumenCurso
 );
 
 export default router;
