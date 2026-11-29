@@ -113,4 +113,123 @@ export async function getCursosRequest({ q, categoria, page = 1, limit = 9 } = {
   return data;
 }
 
+// GET /cursos/:id -> detalle del curso publicado y su temario ordenado sin contenido
+export async function getCursoDetalleRequest(id) {
+  const { data } = await api.get(`/cursos/${id}`);
+  return data;
+}
+
+// ---------- Servicios del instructor: cursos (MA-19, MA-22, MA-23, MA-31) ----------
+
+// GET /instructor/cursos?page=&limit=&estado= -> { datos, paginacion }
+export async function getInstructorCursosRequest({ page = 1, limit = 10, estado } = {}) {
+  const params = { page, limit };
+  if (estado) params.estado = estado;
+
+  const { data } = await api.get('/instructor/cursos', { params });
+  return data;
+}
+
+// POST /cursos -> crear curso en borrador
+export async function crearCursoRequest({ titulo, descripcion, categoria, nivel }) {
+  const { data } = await api.post('/cursos', {
+    titulo,
+    descripcion,
+    categoria,
+    nivel,
+  });
+  return data;
+}
+
+// PUT /cursos/:id -> editar curso propio
+export async function editarCursoRequest(id, datos) {
+  const { data } = await api.put(`/cursos/${id}`, datos);
+  return data;
+}
+
+// PATCH /cursos/:id/estado -> publicar o archivar curso propio
+export async function cambiarEstadoCursoRequest(id, estado) {
+  const { data } = await api.patch(`/cursos/${id}/estado`, { estado });
+  return data;
+}
+
+// DELETE /cursos/:id -> eliminar curso sin estudiantes inscritos
+export async function eliminarCursoRequest(id) {
+  const { data } = await api.delete(`/cursos/${id}`);
+  return data;
+}
+
+// ---------- Servicios del instructor: lecciones (MA-24, MA-25, MA-32) ----------
+
+// POST /cursos/:id/lecciones -> crear lección de contenido
+export async function crearLeccionRequest(cursoId, { titulo, contenido, videoUrl }) {
+  const payload = { titulo, contenido };
+  if (videoUrl !== undefined) payload.videoUrl = videoUrl;
+
+  const { data } = await api.post(`/cursos/${cursoId}/lecciones`, payload);
+  return data;
+}
+
+// PUT /lecciones/:id -> editar lección de contenido
+export async function editarLeccionRequest(leccionId, datos) {
+  const { data } = await api.put(`/lecciones/${leccionId}`, datos);
+  return data;
+}
+
+// DELETE /lecciones/:id -> eliminar lección de contenido
+export async function eliminarLeccionRequest(leccionId) {
+  const { data } = await api.delete(`/lecciones/${leccionId}`);
+  return data;
+}
+
+// PUT /cursos/:id/lecciones/orden -> reordenar lecciones de un curso
+export async function reordenarLeccionesRequest(cursoId, lecciones) {
+  const { data } = await api.put(`/cursos/${cursoId}/lecciones/orden`, {
+    lecciones,
+  });
+  return data;
+}
+
+// ---------- Servicios del instructor: cuestionarios y preguntas (MA-26, MA-32) ----------
+
+// POST /cursos/:id/cuestionarios -> crear lección de tipo cuestionario
+export async function crearCuestionarioRequest(cursoId, { titulo, notaMinima }) {
+  const { data } = await api.post(`/cursos/${cursoId}/cuestionarios`, {
+    titulo,
+    notaMinima,
+  });
+  return data;
+}
+
+// GET /cuestionarios/:id/preguntas -> listar preguntas de un cuestionario
+export async function getPreguntasCuestionarioRequest(cuestionarioId) {
+  const { data } = await api.get(`/cuestionarios/${cuestionarioId}/preguntas`);
+  return data;
+}
+
+// POST /cuestionarios/:id/preguntas -> crear pregunta en un cuestionario
+export async function crearPreguntaRequest(
+  cuestionarioId,
+  { enunciado, opciones, indiceCorrecto }
+) {
+  const { data } = await api.post(`/cuestionarios/${cuestionarioId}/preguntas`, {
+    enunciado,
+    opciones,
+    indiceCorrecto,
+  });
+  return data;
+}
+
+// PUT /preguntas/:id -> editar una pregunta existente
+export async function editarPreguntaRequest(preguntaId, datos) {
+  const { data } = await api.put(`/preguntas/${preguntaId}`, datos);
+  return data;
+}
+
+// DELETE /preguntas/:id -> eliminar una pregunta
+export async function eliminarPreguntaRequest(preguntaId) {
+  const { data } = await api.delete(`/preguntas/${preguntaId}`);
+  return data;
+}
+
 export default api;
