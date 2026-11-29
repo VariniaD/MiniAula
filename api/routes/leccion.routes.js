@@ -8,13 +8,15 @@ import validar from '../middlewares/validate.middleware.js';
 
 import {
     crearLeccionSchema,
-    editarLeccionSchema
+    editarLeccionSchema,
+    reordenarLeccionesSchema
 } from '../schemas/leccion.schema.js';
 
 import {
     crearLeccion,
     editarLeccion,
-    eliminarLeccion
+    eliminarLeccion,
+    reordenarLecciones
 } from '../controllers/leccion.controller.js';
 
 
@@ -34,6 +36,14 @@ leccionesDeCurso.post(
     crearLeccion
 );
 
+// Reordenar las lecciones de un curso
+leccionesDeCurso.put(
+    '/:id/lecciones/orden',
+    autenticar,
+    autorizarRoles('instructor'),
+    validar(reordenarLeccionesSchema),
+    reordenarLecciones
+);
 
 // Editar una lección
 lecciones.put(

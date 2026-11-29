@@ -37,3 +37,23 @@ export const editarLeccionSchema = z
         (datos) => Object.keys(datos).length > 0,
         'Debes proporcionar al menos un campo para actualizar'
     );
+
+// Validar el nuevo orden de las lecciones
+export const reordenarLeccionesSchema = z
+    .object({
+
+        // Recibir los identificadores de las lecciones
+        lecciones: z
+            .array(
+                z.number()
+                    .int()
+                    .positive()
+            )
+            .min(1, 'Debes enviar al menos una leccion')
+            .refine(
+                (ids) => new Set(ids).size === ids.length,
+                'No se permiten lecciones repetidas'
+            )
+
+    })
+    .strict();
