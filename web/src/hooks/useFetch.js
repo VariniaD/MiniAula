@@ -6,9 +6,11 @@ import { getApiErrorMessage } from '../services/api';
  * Recibe una función de servicio que devuelve una promesa y las dependencias
  * que deben provocar una nueva carga. Gestiona data, loading y error.
  */
-export function useFetch(fetcher, deps = []) {
+export function useFetch(fetcher, deps = [], options = {}) {
+  const { enabled = true } = options;
+
   const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(Boolean(enabled));
   const [error, setError] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
 
@@ -17,6 +19,11 @@ export function useFetch(fetcher, deps = []) {
   fetcherRef.current = fetcher;
 
   useEffect(() => {
+    if (!enabled) {
+      setLoading(false);
+      return;
+    }
+
     let ignore = false;
 
     setLoading(true);
@@ -42,7 +49,7 @@ export function useFetch(fetcher, deps = []) {
       ignore = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [...deps, reloadKey]);
+  }, [...deps, enabled, reloadKey]);
 
   const refetch = useCallback(() => setReloadKey((key) => key + 1), []);
 

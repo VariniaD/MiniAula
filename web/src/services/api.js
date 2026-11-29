@@ -101,7 +101,7 @@ export async function registerRequest({ nombre, email, password, rol }) {
   return data;
 }
 
-// ---------- Servicios de cursos (docs/contrato-api.md §6 y §7) ----------
+// ---------- Servicios de cursos e inscripciones (docs/contrato-api.md §3.4 - §3.7) ----------
 
 // GET /cursos?q=&categoria=&page=&limit= -> { datos, paginacion }
 export async function getCursosRequest({ q, categoria, page = 1, limit = 9 } = {}) {
@@ -229,7 +229,16 @@ export async function editarPreguntaRequest(preguntaId, datos) {
 // DELETE /preguntas/:id -> eliminar una pregunta
 export async function eliminarPreguntaRequest(preguntaId) {
   const { data } = await api.delete(`/preguntas/${preguntaId}`);
-  return data;
-}
+  // POST /cursos/:id/inscripcion -> inscripción del estudiante en un curso publicado
+  export async function inscribirCursoRequest(id) {
+    const { data } = await api.post(`/cursos/${id}/inscripcion`);
+    return data;
+  }
 
-export default api;
+  // GET /inscripciones/mias -> inscripciones del estudiante autenticado con avance
+  export async function getMisInscripcionesRequest() {
+    const { data } = await api.get('/inscripciones/mias');
+    return data;
+  }
+
+  export default api;
