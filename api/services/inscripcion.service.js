@@ -106,3 +106,117 @@ export const listarMisInscripciones = async (estudianteId) => {
     });
 };
 
+// Consultar el progreso individual de un curso
+export const obtenerProgresoCurso = async (
+    idCurso,
+    estudianteId
+) => {
+
+    // Validar el identificador del curso
+    const cursoId = Number(idCurso);
+
+    if (!Number.isSafeInteger(cursoId) || cursoId <= 0) {
+        throw new AppError('ID de curso invalido', 400);
+    }
+
+    // Comprobar que el curso exista
+    const curso = await cursoRepository.buscarPorId(cursoId);
+
+    if (!curso) {
+        throw new AppError('Curso no encontrado', 404);
+    }
+
+    // Buscar la inscripcion del estudiante autenticado
+    const inscripcion =
+        await inscripcionRepository.buscarProgresoPorCurso(
+            estudianteId,
+            cursoId
+        );
+
+    if (!inscripcion) {
+        throw new AppError(
+            'Debes estar inscrito para consultar este progreso',
+            403
+        );
+    }
+
+    // Ordenar las lecciones
+    const lecciones = [
+        ...(inscripcion.curso.lecciones || [])
+    ].sort((a, b) => {
+
+        return a.orden - b.orden || a.id - b.id;
+
+    });
+
+    // Obtener los registros de progreso
+    const progresos = inscripcion.progresos || [];
+
+    // Reutilizar el calculo existente de MA-28
+    const resumen = calcularAvance(
+        lecciones,
+        progresos
+    );
+
+    // Relacionar cada leccion con su progreso
+    const progresoPorLeccion = new Map(
+
+        progresos.map((progreso) => [
+            progreso.leccionId,
+            progreso
+        ])
+
+    );
+
+    // Preparar el detalle de cada leccion
+    const detalleLecciones = lecciones.map((leccion) => {
+
+        const progreso = progresoPorLeccion.get(
+            leccion.id
+        );
+
+        return {
+
+            id: leccion.id,
+            titulo: leccion.titulo,
+            tipo: leccion.tipo,
+            orden: leccion.orden,
+
+            completada: progreso?.completada ?? false,
+
+            intentos: leccion.tipo === 'cuestionario'
+                ? (progreso?.intentos ?? 0)
+                : null,
+
+            mejorNota: leccion.tipo === 'cuestionario'
+                ? (progreso?.mejorNota ?? null)
+                : null,
+
+            notaMinima: leccion.tipo === 'cuestionario'
+                ? leccion.notaMinima
+                : null
+
+        };
+
+    });
+
+    return {
+
+        curso: {
+            id: curso.id,
+            titulo: curso.titulo
+        },
+
+        inscripcion: {
+            id: inscripcion.id,
+            completado: inscripcion.completado
+        },
+
+        progreso: resumen,
+
+        lecciones: detalleLecciones
+
+    };
+
+};
+

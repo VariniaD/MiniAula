@@ -1,5 +1,7 @@
 import * as cursoService from '../services/curso.service.js';
 
+import * as inscripcionService from '../services/inscripcion.service.js';
+
 // Crear curso
 export const crearCurso = async (req, res, next) => {
 
@@ -113,6 +115,24 @@ export const cambiarEstadoCurso = async (req, res, next) => {
         );
 
         return res.status(200).json(curso);
+
+    } catch (error) {
+        next(error);
+    }
+
+};
+
+// Consultar el progreso individual de un estudiante
+export const obtenerProgresoCurso = async (req, res, next) => {
+
+    try {
+
+        const resultado = await inscripcionService.obtenerProgresoCurso(
+            req.params.id,
+            req.usuario.id
+        );
+
+        return res.status(200).json(resultado);
 
     } catch (error) {
         next(error);
