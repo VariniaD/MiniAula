@@ -229,16 +229,47 @@ export async function editarPreguntaRequest(preguntaId, datos) {
 // DELETE /preguntas/:id -> eliminar una pregunta
 export async function eliminarPreguntaRequest(preguntaId) {
   const { data } = await api.delete(`/preguntas/${preguntaId}`);
-  // POST /cursos/:id/inscripcion -> inscripción del estudiante en un curso publicado
-  export async function inscribirCursoRequest(id) {
-    const { data } = await api.post(`/cursos/${id}/inscripcion`);
-    return data;
-  }
+  return data;
+}
 
-  // GET /inscripciones/mias -> inscripciones del estudiante autenticado con avance
-  export async function getMisInscripcionesRequest() {
-    const { data } = await api.get('/inscripciones/mias');
-    return data;
-  }
+// ---------- Servicios de inscripciones y aprendizaje del estudiante (MA-27, MA-28, MA-34 - MA-36, MA-38, MA-39) ----------
 
-  export default api;
+// POST /cursos/:id/inscripcion -> inscripción del estudiante en un curso publicado
+export async function inscribirCursoRequest(id) {
+  const { data } = await api.post(`/cursos/${id}/inscripcion`);
+  return data;
+}
+
+// GET /inscripciones/mias -> inscripciones del estudiante autenticado con avance
+export async function getMisInscripcionesRequest() {
+  const { data } = await api.get('/inscripciones/mias');
+  return data;
+}
+
+// GET /cursos/:id/progreso -> progreso individual del estudiante y estado de cada lección
+export async function getProgresoCursoRequest(cursoId) {
+  const { data } = await api.get(`/cursos/${cursoId}/progreso`);
+  return data;
+}
+
+// GET /lecciones/:id -> contenido de una lección desbloqueada o preguntas públicas de un cuestionario
+export async function getLeccionRequest(leccionId) {
+  const { data } = await api.get(`/lecciones/${leccionId}`);
+  return data;
+}
+
+// POST /lecciones/:id/completar -> marcar lección de contenido como completada
+export async function completarLeccionRequest(leccionId) {
+  const { data } = await api.post(`/lecciones/${leccionId}/completar`);
+  return data;
+}
+
+// POST /lecciones/:id/intentos -> enviar respuestas de un cuestionario y recibir calificación
+export async function rendirCuestionarioRequest(leccionId, respuestas) {
+  const { data } = await api.post(`/lecciones/${leccionId}/intentos`, {
+    respuestas,
+  });
+  return data;
+}
+
+export default api;
