@@ -1,9 +1,6 @@
-import {
-    Leccion,
-    Inscripcion,
-    Progreso,
-    Pregunta
-} from '../models/index.js';
+import { Leccion, Inscripcion, Progreso, Pregunta } from '../models/index.js';
+
+import { Op } from 'sequelize';
 
 
 // Buscar una leccion
@@ -123,5 +120,64 @@ export const listarPreguntasPublicas = async (leccionId) => {
         ]
 
     });
+
+};
+
+// Verificar si todas las lecciones de un curso estan completadas
+export const finalizarInscripcionSiCorresponde = async (
+    inscripcionId,
+    cursoId
+) => {
+
+    // Obtener las lecciones pertenecientes al curso
+    const lecciones = await Leccion.findAll({
+
+        where: { cursoId },
+
+        attributes: ['id']
+
+    });
+
+    if (lecciones.length === 0) {
+        return false;
+    }
+
+    const idsLecciones = lecciones.map(
+        (leccion) => leccion.id
+    );
+
+    // Contar las lecciones completadas por el estudiante
+    const completadas = await Progreso.count({
+
+        where: {
+            inscripcionId,
+            completada: true,
+            leccionId: {
+                [Op.in]: idsLecciones
+            }
+        },
+
+        distinct: true,
+        col: 'leccionId'
+
+    });
+
+    // Si faltan lecciones, el curso continua pendiente
+    if (completadas !== lecciones.length) {
+        return false;
+    }
+
+    // Marcar la inscripcion como finalizada
+    await Inscripcion.update(
+        { completado: true },
+        {
+            where: {
+                id: inscripcionId,
+                cursoId
+            }
+        }
+    );
+
+    return true;
 
 };

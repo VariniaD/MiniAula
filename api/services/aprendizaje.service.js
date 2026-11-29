@@ -182,8 +182,16 @@ export const completarLeccion = async (
         leccion.id
     );
 
+    // Verificar si el estudiante termino todas las lecciones
+    const cursoCompletado =
+        await aprendizajeRepository.finalizarInscripcionSiCorresponde(
+            inscripcion.id,
+            leccion.cursoId
+        );
+
     return {
         mensaje: 'Leccion completada correctamente',
+        cursoCompletado,
         progreso: {
             id: progreso.id,
             inscripcionId: progreso.inscripcionId,

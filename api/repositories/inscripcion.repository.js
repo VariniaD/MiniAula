@@ -50,3 +50,60 @@ export const listarPorEstudiante = async (estudianteId) => {
     });
 };
 
+// Consultar el progreso de un estudiante en un curso especifico
+export const buscarProgresoPorCurso = async (
+    estudianteId,
+    cursoId
+) => {
+
+    return await Inscripcion.findOne({
+
+        where: {
+            estudianteId,
+            cursoId
+        },
+
+        include: [
+            {
+                model: Curso,
+                as: 'curso',
+
+                attributes: [
+                    'id',
+                    'titulo',
+                    'estado'
+                ],
+
+                include: [
+                    {
+                        model: Leccion,
+                        as: 'lecciones',
+
+                        attributes: [
+                            'id',
+                            'titulo',
+                            'tipo',
+                            'orden',
+                            'notaMinima'
+                        ]
+                    }
+                ]
+            },
+            {
+                model: Progreso,
+                as: 'progresos',
+
+                attributes: [
+                    'id',
+                    'leccionId',
+                    'completada',
+                    'intentos',
+                    'mejorNota'
+                ]
+            }
+        ]
+
+    });
+
+};
+

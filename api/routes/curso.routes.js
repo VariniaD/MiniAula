@@ -26,6 +26,14 @@ router.get(
     cursoController.listarCatalogo
 );
 
+// Consultar el progreso individual del estudiante
+router.get(
+    '/:id/progreso',
+    autenticar,
+    autorizarRoles('estudiante'),
+    cursoController.obtenerProgresoCurso
+);
+
 // Detalle público de curso publicado con temario sin contenido 
 router.get(
     '/:id',
