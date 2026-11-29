@@ -11,6 +11,7 @@ import cursoRoutes from './routes/curso.routes.js';
 import inscripcionRoutes from './routes/inscripcion.routes.js';
 import userRoutes from './routes/user.routes.js';
 import instructorRoutes from './routes/instructor.routes.js';
+import {leccionesDeCurso,lecciones} from './routes/leccion.routes.js';
 
 // Cargar las variables del archivo .env de la raíz
 dotenv.config({
@@ -51,6 +52,12 @@ app.use('/api/users', userRoutes);
 // Rutas de cursos
 app.use('/api/cursos', cursoRoutes);
 
+// Rutas para crear lecciones de un curso
+app.use('/api/cursos', leccionesDeCurso);
+
+// Rutas para editar y eliminar lecciones
+app.use('/api/lecciones', lecciones);
+
 // Rutas de inscripciones
 app.use('/api/inscripciones', inscripcionRoutes);
 // Rutas exclusivas del instructor
@@ -77,5 +84,7 @@ if (process.env.NODE_ENV !== 'test') {
         console.log(`Servidor funcionando en http://localhost:${PORT}`);
     });
 }
+
+
 
 export default app;
