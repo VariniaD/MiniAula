@@ -212,3 +212,89 @@ export const cambiarEstadoCurso = async (
     );
 
 };
+
+// Eliminar un curso sin estudiantes inscritos
+export const eliminarCurso = async (id, instructorId) => {
+
+    // Validar el identificador
+    const cursoId = Number(id);
+
+    if (!Number.isSafeInteger(cursoId) || cursoId <= 0) {
+
+        throw new AppError(
+            'ID de curso invalido',
+            400
+        );
+
+    }
+
+    // Ejecutar dentro de una transaccion
+    return await cursoRepository.ejecutarTransaccion(
+        async (transaccion) => {
+
+            // Buscar el curso
+            const curso = await cursoRepository.buscarCursoBloqueado(
+                cursoId,
+                transaccion
+            );
+
+            if (!curso) {
+
+                throw new AppError(
+                    'Curso no encontrado',
+                    404
+                );
+
+            }
+
+            // Verificar que pertenezca al instructor
+            if (curso.instructorId !== instructorId) {
+
+                throw new AppError(
+                    'No tienes permiso para eliminar este curso',
+                    403
+                );
+
+            }
+
+            // Verificar estudiantes inscritos
+            const totalInscritos =
+                await cursoRepository.contarInscripciones(
+                    cursoId,
+                    transaccion
+                );
+
+            // No eliminar cursos con estudiantes inscritos
+            if (totalInscritos > 0) {
+
+                throw new AppError(
+                    'No se puede eliminar un curso con estudiantes inscritos. Debes archivarlo.',
+                    409
+                );
+
+            }
+
+            // Eliminar el curso con sus dependencias
+            const eliminados =
+                await cursoRepository.eliminarCursoConContenido(
+                    cursoId,
+                    transaccion
+                );
+
+            if (eliminados !== 1) {
+
+                throw new AppError(
+                    'No se pudo eliminar el curso',
+                    409
+                );
+
+            }
+
+            return {
+                mensaje: 'Curso eliminado correctamente'
+            };
+
+        }
+    );
+
+};

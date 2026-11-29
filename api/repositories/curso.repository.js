@@ -1,5 +1,5 @@
 import { Op } from 'sequelize';
-import { Curso, Leccion, Usuario } from '../models/index.js';
+import { Curso, Leccion, Pregunta, Inscripcion, Usuario } from '../models/index.js';
 
 // Guardar un curso en la base de datos
 export const crear = async (datos) => {
@@ -116,6 +116,101 @@ export const contarLecciones = async (cursoId) => {
 
     return await Leccion.count({
         where: { cursoId }
+    });
+
+};
+
+// Ejecutar operaciones dentro de una transaccion
+export const ejecutarTransaccion = async (operacion) => {
+
+    return await Curso.sequelize.transaction(operacion);
+
+};
+
+
+// Buscar un curso bloqueando su registro durante la transaccion
+export const buscarCursoBloqueado = async (cursoId, transaccion) => {
+
+    return await Curso.findByPk(cursoId, {
+
+        transaction: transaccion,
+
+        lock: transaccion.LOCK.UPDATE
+
+    });
+
+};
+
+
+// Contar las inscripciones existentes en un curso
+export const contarInscripciones = async (cursoId, transaccion) => {
+
+    return await Inscripcion.count({
+
+        where: { cursoId },
+
+        transaction: transaccion
+
+    });
+
+};
+
+
+// Eliminar las preguntas, lecciones y curso
+export const eliminarCursoConContenido = async (
+    cursoId,
+    transaccion
+) => {
+
+    // Buscar las lecciones asociadas al curso
+    const lecciones = await Leccion.findAll({
+
+        where: { cursoId },
+
+        attributes: ['id'],
+
+        transaction: transaccion
+
+    });
+
+    // Obtener sus identificadores
+    const idsLecciones = lecciones.map(
+        (leccion) => leccion.id
+    );
+
+    // Eliminar primero las preguntas de esas lecciones
+    if (idsLecciones.length > 0) {
+
+        await Pregunta.destroy({
+
+            where: {
+                leccionId: {
+                    [Op.in]: idsLecciones
+                }
+            },
+
+            transaction: transaccion
+
+        });
+
+    }
+
+    // Eliminar las lecciones del curso
+    await Leccion.destroy({
+
+        where: { cursoId },
+
+        transaction: transaccion
+
+    });
+
+    // Eliminar finalmente el curso
+    return await Curso.destroy({
+
+        where: { id: cursoId },
+
+        transaction: transaccion
+
     });
 
 };

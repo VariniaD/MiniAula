@@ -75,4 +75,12 @@ router.patch(
     cursoController.cambiarEstadoCurso
 );
 
+// Eliminar un curso sin estudiantes inscritos
+router.delete(
+    '/:id',
+    autenticar,
+    autorizarRoles('instructor'),
+    cursoController.eliminarCurso
+);
+
 export default router;

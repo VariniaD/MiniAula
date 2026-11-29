@@ -139,3 +139,23 @@ export const obtenerProgresoCurso = async (req, res, next) => {
     }
 
 };
+
+// Eliminar un curso
+export const eliminarCurso = async (req, res, next) => {
+
+    try {
+
+        const resultado = await cursoService.eliminarCurso(
+            req.params.id,
+            req.usuario.id
+        );
+
+        return res.status(200).json(resultado);
+
+    } catch (error) {
+
+        next(error);
+
+    }
+
+};
