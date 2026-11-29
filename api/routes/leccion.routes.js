@@ -6,6 +6,10 @@ import autorizarRoles from '../middlewares/role.middleware.js';
 
 import validar from '../middlewares/validate.middleware.js';
 
+import {crearPreguntaSchema} from '../schemas/pregunta.schema.js';
+
+import {crearPregunta} from '../controllers/cuestionario.controller.js';
+
 import {
     crearLeccionSchema,
     editarLeccionSchema,
@@ -63,6 +67,14 @@ lecciones.delete(
     eliminarLeccion
 );
 
+// Crear preguntas en una leccion de tipo cuestionario
+lecciones.post(
+    '/:id/preguntas',
+    autenticar,
+    autorizarRoles('instructor'),
+    validar(crearPreguntaSchema),
+    crearPregunta
+);
 
 export {
     leccionesDeCurso,
