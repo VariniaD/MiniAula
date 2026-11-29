@@ -155,3 +155,105 @@ export const eliminarLeccion = async (idLeccion, instructorId) => {
     };
 
 };
+
+// Reordenar las lecciones de un curso
+export const reordenarLecciones = async (
+    idCurso,
+    idsLecciones,
+    instructorId
+) => {
+
+    // Validar el identificador del curso
+    const cursoId = validarId(idCurso);
+
+    // Verificar que el curso pertenezca al instructor
+    await verificarCursoPropio(cursoId, instructorId);
+
+    // Ejecutar los cambios dentro de una transaccion
+    return await leccionRepository.ejecutarTransaccion(
+        async (transaccion) => {
+
+            // Consultar las lecciones actuales del curso
+            const lecciones = await leccionRepository.listarPorCurso(
+                cursoId,
+                transaccion
+            );
+
+            // Obtener los identificadores actuales
+            const idsActuales = new Set(
+                lecciones.map((leccion) => leccion.id)
+            );
+
+            // Verificar que se enviaron todas las lecciones
+            if (
+                idsLecciones.length !== lecciones.length ||
+                idsLecciones.some((id) => !idsActuales.has(id))
+            ) {
+
+                throw new AppError(
+                    'Debes enviar todas las lecciones del curso sin repetirlas',
+                    400
+                );
+
+            }
+
+            // Asociar cada identificador con su leccion
+            const leccionesPorId = new Map(
+                lecciones.map((leccion) => [
+                    leccion.id,
+                    leccion
+                ])
+            );
+
+            // Obtener el mayor orden actual
+            const mayorOrden = Math.max(
+                0,
+                ...lecciones.map((leccion) => leccion.orden)
+            );
+
+            // Asignar posiciones temporales para evitar conflictos
+            for (let i = 0; i < idsLecciones.length; i++) {
+
+                const leccion = leccionesPorId.get(
+                    idsLecciones[i]
+                );
+
+                await leccionRepository.actualizarOrden(
+                    leccion,
+                    mayorOrden + i + 1,
+                    transaccion
+                );
+
+            }
+
+            // Asignar el orden definitivo
+            for (let i = 0; i < idsLecciones.length; i++) {
+
+                const leccion = leccionesPorId.get(
+                    idsLecciones[i]
+                );
+
+                await leccionRepository.actualizarOrden(
+                    leccion,
+                    i + 1,
+                    transaccion
+                );
+
+            }
+
+            // Devolver el nuevo orden
+            return {
+
+                mensaje: 'Lecciones reordenadas correctamente',
+
+                lecciones: idsLecciones.map((id, indice) => ({
+                    id,
+                    orden: indice + 1
+                }))
+
+            };
+
+        }
+    );
+
+};

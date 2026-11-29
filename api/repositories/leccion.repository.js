@@ -63,3 +63,56 @@ export const contarPorCurso = async (cursoId) => {
     });
 
 };
+
+// Ejecutar operaciones dentro de una transaccion
+export const ejecutarTransaccion = async (operacion) => {
+
+    return await Leccion.sequelize.transaction(operacion);
+
+};
+
+
+// Obtener todas las lecciones de un curso
+export const listarPorCurso = async (cursoId, transaccion) => {
+
+    return await Leccion.findAll({
+
+        where: {
+            cursoId
+        },
+
+        order: [
+            ['orden', 'ASC'],
+            ['id', 'ASC']
+        ],
+
+        transaction: transaccion,
+
+        // Bloquear los registros durante el reordenamiento
+        lock: transaccion.LOCK.UPDATE
+
+    });
+
+};
+
+
+// Actualizar la posicion de una leccion
+export const actualizarOrden = async (
+    leccion,
+    nuevoOrden,
+    transaccion
+) => {
+
+    return await leccion.update(
+
+        {
+            orden: nuevoOrden
+        },
+
+        {
+            transaction: transaccion
+        }
+
+    );
+
+};
