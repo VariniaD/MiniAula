@@ -160,3 +160,55 @@ export const listarCursosInstructor = async (
     };
 
 };
+
+// Publicar o archivar un curso
+export const cambiarEstadoCurso = async (
+    id,
+    datos,
+    instructorId
+) => {
+
+    // Validar el ID
+    const cursoId = Number(id);
+
+    if (!Number.isInteger(cursoId) || cursoId <= 0) {
+        throw new AppError('ID de curso invalido', 400);
+    }
+
+    // Buscar el curso
+    const curso = await cursoRepository.buscarPorId(cursoId);
+
+    if (!curso) {
+        throw new AppError('Curso no encontrado', 404);
+    }
+
+    // Verificar que pertenezca al instructor
+    if (curso.instructorId !== instructorId) {
+        throw new AppError(
+            'No tienes permiso para modificar este curso',
+            403
+        );
+    }
+
+    // Validar que tenga lecciones antes de publicarlo
+    if (datos.estado === 'publicado') {
+
+        const totalLecciones =
+            await cursoRepository.contarLecciones(cursoId);
+
+        if (totalLecciones === 0) {
+            throw new AppError(
+                'No se puede publicar un curso sin lecciones',
+                409
+            );
+        }
+
+    }
+
+    // Actualizar el estado del curso
+    return await cursoRepository.actualizar(
+        curso,
+        { estado: datos.estado }
+    );
+
+};

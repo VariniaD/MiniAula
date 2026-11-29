@@ -110,3 +110,12 @@ export const listarPorInstructor = async (
     });
 
 };
+
+// Contar las lecciones de un curso
+export const contarLecciones = async (cursoId) => {
+
+    return await Leccion.count({
+        where: { cursoId }
+    });
+
+};
