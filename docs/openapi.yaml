@@ -1,0 +1,539 @@
+openapi: 3.0.3
+info:
+  title: MiniAula API
+  version: 1.0.0
+  description: >
+    API REST de MiniAula (plataforma de cursos cortos con avance secuencial y
+    evaluaciones calificadas en el servidor). Ingeniería Web 2.
+servers:
+  - url: http://localhost:3000/api
+    description: Servidor local de desarrollo
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: integer
+              example: 400
+            message:
+              type: string
+              example: Datos invalidos
+            details:
+              type: array
+              items:
+                type: object
+                properties:
+                  field: { type: string }
+                  message: { type: string }
+                  campo: { type: string }
+                  mensaje: { type: string }
+
+    UsuarioPublico:
+      type: object
+      properties:
+        id: { type: integer, example: 1 }
+        nombre: { type: string, example: "Estudiante Demo 1" }
+        email: { type: string, format: email, example: "estudiante.demo1@example.com" }
+        rol: { type: string, enum: [estudiante, instructor] }
+        creadoEn: { type: string, format: date-time }
+
+    CursoInput:
+      type: object
+      required: [titulo, descripcion, categoria, nivel]
+      properties:
+        titulo: { type: string, example: "Node.js desde cero" }
+        descripcion: { type: string, example: "Aprende a crear APIs REST con Express." }
+        categoria: { type: string, example: "Tecnologia" }
+        nivel: { type: string, example: "Básico" }
+
+    LeccionContenidoInput:
+      type: object
+      required: [titulo, contenido]
+      properties:
+        titulo: { type: string, example: "Introducción a Express" }
+        contenido: { type: string, example: "Texto educativo de la lección." }
+        videoUrl: { type: string, format: uri, nullable: true }
+
+    CuestionarioInput:
+      type: object
+      required: [titulo, notaMinima]
+      properties:
+        titulo: { type: string, example: "Evaluación final" }
+        notaMinima: { type: integer, minimum: 0, maximum: 100, example: 70 }
+
+    PreguntaInput:
+      type: object
+      required: [enunciado, opciones, indiceCorrecto]
+      properties:
+        enunciado: { type: string, example: "¿Qué método HTTP crea un recurso?" }
+        opciones:
+          type: array
+          minItems: 2
+          maxItems: 6
+          items: { type: string }
+          example: ["GET", "POST", "PUT", "DELETE"]
+        indiceCorrecto: { type: integer, minimum: 0, example: 1 }
+
+paths:
+  /health:
+    get:
+      tags: [Sistema]
+      summary: Verificar estado del servidor
+      responses:
+        '200': { description: API funcionando correctamente }
+
+  /auth/register:
+    post:
+      tags: [Autenticación]
+      summary: Registrar un nuevo usuario (estudiante o instructor)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nombre, email, password, rol]
+              properties:
+                nombre: { type: string, minLength: 2, maxLength: 100 }
+                email: { type: string, format: email }
+                password: { type: string, minLength: 6 }
+                rol: { type: string, enum: [estudiante, instructor] }
+      responses:
+        '201':
+          description: Usuario creado sin passwordHash
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UsuarioPublico' }
+        '400': { description: Datos inválidos }
+        '409': { description: Email duplicado }
+
+  /auth/login:
+    post:
+      tags: [Autenticación]
+      summary: Iniciar sesión y obtener token JWT (protegido con rate limit)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        '200': { description: Token JWT y datos del usuario }
+        '401': { description: Credenciales inválidas }
+        '429': { description: Demasiados intentos fallidos }
+
+  /users/me:
+    get:
+      tags: [Perfil]
+      security: [{ bearerAuth: [] }]
+      summary: Consultar perfil propio
+      responses:
+        '200':
+          description: Perfil del usuario autenticado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UsuarioPublico' }
+        '401': { description: No autenticado }
+    put:
+      tags: [Perfil]
+      security: [{ bearerAuth: [] }]
+      summary: Actualizar nombre y/o email propios
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nombre: { type: string, minLength: 2, maxLength: 100 }
+                email: { type: string, format: email }
+      responses:
+        '200': { description: Perfil actualizado }
+        '400': { description: Datos inválidos }
+        '409': { description: Email en uso por otro usuario }
+
+  /cursos:
+    get:
+      tags: [Catálogo]
+      summary: Listar cursos publicados con búsqueda, categoría y paginación
+      parameters:
+        - in: query
+          name: q
+          schema: { type: string }
+        - in: query
+          name: categoria
+          schema: { type: string }
+        - in: query
+          name: page
+          schema: { type: integer, minimum: 1, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 50, default: 10 }
+      responses:
+        '200': { description: Listado paginado { datos, paginacion } }
+    post:
+      tags: [Instructor]
+      security: [{ bearerAuth: [] }]
+      summary: Crear curso en estado borrador
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CursoInput' }
+      responses:
+        '201': { description: Curso creado en borrador }
+        '403': { description: Solo instructores }
+
+  /cursos/{id}:
+    get:
+      tags: [Catálogo]
+      summary: Detalle público de curso publicado y temario sin contenido
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Detalle y temario ordenado }
+        '404': { description: Curso no encontrado o no publicado }
+    put:
+      tags: [Instructor]
+      security: [{ bearerAuth: [] }]
+      summary: Editar curso propio
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CursoInput' }
+      responses:
+        '200': { description: Curso actualizado }
+        '403': { description: No es dueño del curso }
+    delete:
+      tags: [Instructor]
+      security: [{ bearerAuth: [] }]
+      summary: Eliminar curso propio sin estudiantes inscritos
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Curso eliminado }
+        '409': { description: El curso tiene estudiantes inscritos (debe archivarse) }
+
+  /cursos/{id}/estado:
+    patch:
+      tags: [Instructor]
+      security: [{ bearerAuth: [] }]
+      summary: Publicar o archivar un curso propio
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [estado]
+              properties:
+                estado: { type: string, enum: [publicado, archivado] }
+      responses:
+        '200': { description: Estado actualizado }
+        '409': { description: No se puede publicar un curso sin lecciones }
+
+  /cursos/{id}/inscripcion:
+    post:
+      tags: [Estudiante]
+      security: [{ bearerAuth: [] }]
+      summary: Inscribirse en un curso publicado (sin duplicados)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '201': { description: Inscripción creada }
+        '404': { description: Curso no encontrado o no publicado }
+        '409': { description: Ya inscrito en el curso }
+
+  /cursos/{id}/progreso:
+    get:
+      tags: [Estudiante]
+      security: [{ bearerAuth: [] }]
+      summary: Progreso individual del estudiante en el curso
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Resumen de avance y estado de cada lección }
+        '403': { description: Estudiante no inscrito }
+
+  /inscripciones/mias:
+    get:
+      tags: [Estudiante]
+      security: [{ bearerAuth: [] }]
+      summary: Listar inscripciones propias con porcentaje de avance
+      responses:
+        '200': { description: Lista de inscripciones con progreso }
+
+  /cursos/{id}/lecciones:
+    post:
+      tags: [Instructor]
+      security: [{ bearerAuth: [] }]
+      summary: Crear lección de contenido en un curso propio
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LeccionContenidoInput' }
+      responses:
+        '201': { description: Lección creada }
+
+  /cursos/{id}/lecciones/orden:
+    put:
+      tags: [Instructor]
+      security: [{ bearerAuth: [] }]
+      summary: Reordenar las lecciones de un curso propio
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [lecciones]
+              properties:
+                lecciones:
+                  type: array
+                  items: { type: integer }
+      responses:
+        '200': { description: Lecciones reordenadas }
+
+  /cursos/{id}/cuestionarios:
+    post:
+      tags: [Instructor]
+      security: [{ bearerAuth: [] }]
+      summary: Crear cuestionario en un curso propio
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CuestionarioInput' }
+      responses:
+        '201': { description: Cuestionario creado }
+
+  /lecciones/{id}:
+    get:
+      tags: [Estudiante]
+      security: [{ bearerAuth: [] }]
+      summary: Ver contenido de lección o preguntas públicas de cuestionario (403 si bloqueada)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Contenido de la lección o preguntas sin indiceCorrecto }
+        '403': { description: Lección bloqueada o estudiante no inscrito }
+    put:
+      tags: [Instructor]
+      security: [{ bearerAuth: [] }]
+      summary: Editar lección de contenido propia
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LeccionContenidoInput' }
+      responses:
+        '200': { description: Lección actualizada }
+    delete:
+      tags: [Instructor]
+      security: [{ bearerAuth: [] }]
+      summary: Eliminar lección de contenido propia
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Lección eliminada }
+        '409': { description: Tiene progreso registrado o es la última lección de un curso publicado }
+
+  /lecciones/{id}/completar:
+    post:
+      tags: [Estudiante]
+      security: [{ bearerAuth: [] }]
+      summary: Marcar una lección de contenido como completada
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Lección completada y estado del curso }
+        '403': { description: Lección bloqueada o no inscrito }
+
+  /lecciones/{id}/intentos:
+    post:
+      tags: [Estudiante]
+      security: [{ bearerAuth: [] }]
+      summary: Rendir cuestionario (máximo 3 intentos, calificación en servidor)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [respuestas]
+              properties:
+                respuestas:
+                  type: array
+                  items:
+                    type: object
+                    required: [preguntaId, indiceOpcion]
+                    properties:
+                      preguntaId: { type: integer }
+                      indiceOpcion: { type: integer, minimum: 0 }
+      responses:
+        '201': { description: Calificación { nota, aprobado, mejorNota, intentos, intentosRestantes, completada } }
+        '403': { description: Cuestionario bloqueado }
+        '409': { description: Máximo de 3 intentos alcanzado }
+
+  /cuestionarios/{id}/preguntas:
+    get:
+      tags: [Instructor]
+      security: [{ bearerAuth: [] }]
+      summary: Listar preguntas de un cuestionario propio (incluye indiceCorrecto)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Lista de preguntas }
+    post:
+      tags: [Instructor]
+      security: [{ bearerAuth: [] }]
+      summary: Agregar pregunta a un cuestionario propio
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PreguntaInput' }
+      responses:
+        '201': { description: Pregunta creada }
+
+  /preguntas/{id}:
+    put:
+      tags: [Instructor]
+      security: [{ bearerAuth: [] }]
+      summary: Editar pregunta propia
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PreguntaInput' }
+      responses:
+        '200': { description: Pregunta actualizada }
+    delete:
+      tags: [Instructor]
+      security: [{ bearerAuth: [] }]
+      summary: Eliminar pregunta propia
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Pregunta eliminada }
+
+  /instructor/cursos:
+    get:
+      tags: [Instructor]
+      security: [{ bearerAuth: [] }]
+      summary: Listar cursos propios del instructor autenticado
+      parameters:
+        - in: query
+          name: page
+          schema: { type: integer, minimum: 1, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 100, default: 10 }
+        - in: query
+          name: estado
+          schema: { type: string, enum: [borrador, publicado, archivado] }
+      responses:
+        '200': { description: Listado paginado { datos, paginacion } }
+
+  /instructor/cursos/{id}/resumen:
+    get:
+      tags: [Instructor]
+      security: [{ bearerAuth: [] }]
+      summary: Resumen estadístico del curso (inscritos, promedios y mayor detención)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Métricas del curso }
+        '403': { description: No es dueño del curso }
