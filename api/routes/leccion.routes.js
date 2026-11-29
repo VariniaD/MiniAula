@@ -6,23 +6,17 @@ import autorizarRoles from '../middlewares/role.middleware.js';
 
 import validar from '../middlewares/validate.middleware.js';
 
-import {crearPreguntaSchema} from '../schemas/pregunta.schema.js';
+import { crearPreguntaSchema } from '../schemas/pregunta.schema.js';
 
-import {crearPregunta} from '../controllers/cuestionario.controller.js';
+import { crearPregunta } from '../controllers/cuestionario.controller.js';
 
-import {
-    crearLeccionSchema,
-    editarLeccionSchema,
-    reordenarLeccionesSchema
-} from '../schemas/leccion.schema.js';
+import { crearLeccionSchema, editarLeccionSchema, reordenarLeccionesSchema } from '../schemas/leccion.schema.js';
 
-import {
-    crearLeccion,
-    editarLeccion,
-    eliminarLeccion,
-    reordenarLecciones
-} from '../controllers/leccion.controller.js';
+import { crearLeccion, editarLeccion, eliminarLeccion, reordenarLecciones } from '../controllers/leccion.controller.js';
 
+import { obtenerLeccion, completarLeccion } from '../controllers/aprendizaje.controller.js';
+
+import verificarInscripcionLeccion from '../middlewares/inscripcion.middleware.js';
 
 // Rutas asociadas a cursos
 const leccionesDeCurso = Router();
@@ -74,6 +68,24 @@ lecciones.post(
     autorizarRoles('instructor'),
     validar(crearPreguntaSchema),
     crearPregunta
+);
+
+// Consultar una leccion desbloqueada
+lecciones.get(
+    '/:id',
+    autenticar,
+    autorizarRoles('estudiante'),
+    verificarInscripcionLeccion,
+    obtenerLeccion
+);
+
+// Completar una leccion de contenido
+lecciones.post(
+    '/:id/completar',
+    autenticar,
+    autorizarRoles('estudiante'),
+    verificarInscripcionLeccion,
+    completarLeccion
 );
 
 export {
