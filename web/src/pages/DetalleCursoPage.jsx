@@ -134,7 +134,7 @@ export function DetalleCursoPage() {
         <>
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs sm:p-8">
             <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
-              <div className="space-y-3">
+              <div className="min-w-0 space-y-3">
                 <div className="flex flex-wrap items-center gap-2">
                   {curso.categoria && (
                     <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700">

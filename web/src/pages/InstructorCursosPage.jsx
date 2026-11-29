@@ -337,7 +337,7 @@ export function InstructorCursosPage() {
           {totalPaginas > 1 && (
             <nav
               aria-label="Paginación de mis cursos"
-              className="flex items-center justify-center gap-3 pt-2"
+              className="flex flex-wrap items-center justify-center gap-3 pt-2"
             >
               <button
                 type="button"
