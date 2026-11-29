@@ -74,3 +74,13 @@ export const listarCursosQuerySchema = z.object({
     )
 
 });
+
+// Validar el cambio de estado de un curso
+export const cambiarEstadoCursoSchema = z.object({
+
+    estado: z.enum([
+        'publicado',
+        'archivado'
+    ])
+
+}).strict();

@@ -13,7 +13,8 @@ import validar from '../middlewares/validate.middleware.js';
 import {
     crearCursoSchema,
     editarCursoSchema,
-    listarCursosQuerySchema
+    listarCursosQuerySchema,
+    cambiarEstadoCursoSchema
 } from '../schemas/curso.schema.js';
 
 const router = Router();
@@ -55,6 +56,15 @@ router.put(
     autorizarRoles('instructor'),
     validar(editarCursoSchema),
     cursoController.editarCurso
+);
+
+// Publicar o archivar un curso
+router.patch(
+    '/:id/estado',
+    autenticar,
+    autorizarRoles('instructor'),
+    validar(cambiarEstadoCursoSchema),
+    cursoController.cambiarEstadoCurso
 );
 
 export default router;

@@ -100,3 +100,22 @@ export const obtenerDetallePublico = async (req, res, next) => {
         next(error);
     }
 };
+
+// Cambiar el estado de un curso
+export const cambiarEstadoCurso = async (req, res, next) => {
+
+    try {
+
+        const curso = await cursoService.cambiarEstadoCurso(
+            req.params.id,
+            req.body,
+            req.usuario.id
+        );
+
+        return res.status(200).json(curso);
+
+    } catch (error) {
+        next(error);
+    }
+
+};
