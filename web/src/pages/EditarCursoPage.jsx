@@ -31,8 +31,7 @@ import {
   eliminarPreguntaRequest,
   getApiErrorDetails,
   getApiErrorMessage,
-  getCursoDetalleRequest,
-  getInstructorCursosRequest,
+  getCursoInstructorDetalleRequest,
   getPreguntasCuestionarioRequest,
   reordenarLeccionesRequest,
 } from '../services/api';
@@ -46,53 +45,13 @@ const BADGE_ESTADO = {
 };
 
 const inputClass = (hasError) =>
-  `mt-1 w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 ${
-    hasError
-      ? 'border-red-300 focus:border-red-500 focus:ring-red-100'
-      : 'border-slate-200 focus:border-indigo-500 focus:ring-indigo-100'
+  `mt-1 w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 ${hasError
+    ? 'border-red-300 focus:border-red-500 focus:ring-red-100'
+    : 'border-slate-200 focus:border-indigo-500 focus:ring-indigo-100'
   }`;
-
-function cacheKeyLecciones(cursoId) {
-  return `miniaula_instructor_lecciones_${cursoId}`;
-}
-
-function leerLeccionesCache(cursoId) {
-  try {
-    const raw = localStorage.getItem(cacheKeyLecciones(cursoId));
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
-function guardarLeccionesCache(cursoId, lecciones) {
-  try {
-    localStorage.setItem(cacheKeyLecciones(cursoId), JSON.stringify(lecciones));
-  } catch {
-    // Ignorar errores de cuota de localStorage
-  }
-}
 
 function ordenarLecciones(lista) {
   return [...lista].sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0) || a.id - b.id);
-}
-
-// Buscar el curso del instructor por ID recorriendo las páginas de GET /api/instructor/cursos
-async function buscarCursoPropioPorId(cursoId) {
-  const idNum = Number(cursoId);
-  let page = 1;
-  let totalPaginas = 1;
-
-  while (page <= totalPaginas) {
-    const res = await getInstructorCursosRequest({ page, limit: 100 });
-    const encontrado = (res?.datos || []).find((c) => Number(c.id) === idNum);
-    if (encontrado) return encontrado;
-    totalPaginas = res?.paginacion?.totalPaginas || 1;
-    page += 1;
-  }
-
-  return null;
 }
 
 export function EditarCursoPage() {
@@ -145,66 +104,66 @@ export function EditarCursoPage() {
   const [preguntaErrores, setPreguntaErrores] = useState({});
   const [guardandoPregunta, setGuardandoPregunta] = useState(false);
 
-  // Cargar datos del curso y sus lecciones disponibles
+  // Cargar el curso y sus lecciones directamente desde MySQL
   const cargarCurso = useCallback(async () => {
     setCargandoCurso(true);
     setErrorCarga('');
 
     try {
-      const encontrado = await buscarCursoPropioPorId(id);
-      if (!encontrado) {
-        setErrorCarga('No se encontró el curso o no tienes permisos para editarlo.');
-        return;
-      }
 
-      setCurso(encontrado);
+      // Consultar el curso completo del instructor autenticado
+      const detalle = await getCursoInstructorDetalleRequest(id);
+
+      // Guardar los datos del curso
+      setCurso(detalle);
+
+      // Preparar el formulario de edicion
       setCursoForm({
-        titulo: encontrado.titulo || '',
-        descripcion: encontrado.descripcion || '',
-        categoria: encontrado.categoria || '',
-        nivel: encontrado.nivel || 'Básico',
+        titulo: detalle.titulo || '',
+        descripcion: detalle.descripcion || '',
+        categoria: detalle.categoria || '',
+        nivel: detalle.nivel || 'Básico',
       });
 
-      const cacheLocal = leerLeccionesCache(id);
+      // Recuperar las lecciones reales desde MySQL
+      setLecciones(
+        ordenarLecciones(detalle.lecciones || [])
+      );
 
-      // Si el curso está publicado, sincronizar la lista real desde GET /api/cursos/:id
-      if (encontrado.estado === 'publicado') {
-        try {
-          const detalle = await getCursoDetalleRequest(id);
-          const cachePorId = new Map(cacheLocal.map((l) => [l.id, l]));
-          const combinadas = ordenarLecciones(
-            (detalle?.lecciones || []).map((leccionApi) => ({
-              ...(cachePorId.get(leccionApi.id) || {}),
-              ...leccionApi,
-            }))
-          );
-          setLecciones(combinadas);
-          guardarLeccionesCache(id, combinadas);
-        } catch {
-          setLecciones(ordenarLecciones(cacheLocal));
-        }
-      } else {
-        setLecciones(ordenarLecciones(cacheLocal));
-      }
     } catch (err) {
-      setErrorCarga(getApiErrorMessage(err, 'No se pudo cargar el curso'));
+
+      setCurso(null);
+      setLecciones([]);
+
+      setErrorCarga(
+        getApiErrorMessage(err, 'No se pudo cargar el curso')
+      );
+
     } finally {
+
       setCargandoCurso(false);
+
     }
+
   }, [id]);
 
   useEffect(() => {
     cargarCurso();
   }, [cargarCurso]);
 
+  // Actualizar la lista de lecciones en pantalla
   const actualizarListaLecciones = (updater) => {
+
     setLecciones((prev) => {
-      const next = ordenarLecciones(
-        typeof updater === 'function' ? updater(prev) : updater
-      );
-      guardarLeccionesCache(id, next);
-      return next;
+
+      const next = typeof updater === 'function'
+        ? updater(prev)
+        : updater;
+
+      return ordenarLecciones(next);
+
     });
+
   };
 
   // ---------- Acciones del curso (PUT /api/cursos/:id y PATCH /api/cursos/:id/estado) ----------
@@ -448,7 +407,6 @@ export function EditarCursoPage() {
         id,
         conOrdenActualizado.map((l) => l.id)
       );
-      guardarLeccionesCache(id, conOrdenActualizado);
       setLeccionFeedback({
         tipo: 'exito',
         mensaje: 'Orden de lecciones guardado correctamente.',
@@ -683,9 +641,8 @@ export function EditarCursoPage() {
               {curso.titulo}
             </h1>
             <span
-              className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize ${
-                BADGE_ESTADO[curso.estado] || 'bg-slate-100 text-slate-600'
-              }`}
+              className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize ${BADGE_ESTADO[curso.estado] || 'bg-slate-100 text-slate-600'
+                }`}
             >
               {curso.estado}
             </span>
@@ -748,11 +705,10 @@ export function EditarCursoPage() {
           {cursoFeedback.mensaje && (
             <div
               role={cursoFeedback.tipo === 'error' ? 'alert' : 'status'}
-              className={`mt-4 flex items-start gap-2 rounded-lg border p-3 text-xs ${
-                cursoFeedback.tipo === 'error'
-                  ? 'border-red-200 bg-red-50 text-red-700'
-                  : 'border-emerald-200 bg-emerald-50 text-emerald-700'
-              }`}
+              className={`mt-4 flex items-start gap-2 rounded-lg border p-3 text-xs ${cursoFeedback.tipo === 'error'
+                ? 'border-red-200 bg-red-50 text-red-700'
+                : 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                }`}
             >
               {cursoFeedback.tipo === 'error' ? (
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
@@ -892,11 +848,10 @@ export function EditarCursoPage() {
           {leccionFeedback.mensaje && (
             <div
               role={leccionFeedback.tipo === 'error' ? 'alert' : 'status'}
-              className={`flex items-start gap-2 rounded-lg border p-3 text-xs ${
-                leccionFeedback.tipo === 'error'
-                  ? 'border-red-200 bg-red-50 text-red-700'
-                  : 'border-emerald-200 bg-emerald-50 text-emerald-700'
-              }`}
+              className={`flex items-start gap-2 rounded-lg border p-3 text-xs ${leccionFeedback.tipo === 'error'
+                ? 'border-red-200 bg-red-50 text-red-700'
+                : 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                }`}
             >
               {leccionFeedback.tipo === 'error' ? (
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
@@ -1054,9 +1009,8 @@ export function EditarCursoPage() {
                 return (
                   <li
                     key={leccion.id}
-                    className={`flex flex-col gap-3 p-3.5 sm:flex-row sm:items-center sm:justify-between ${
-                      activo ? 'bg-indigo-50/50' : ''
-                    }`}
+                    className={`flex flex-col gap-3 p-3.5 sm:flex-row sm:items-center sm:justify-between ${activo ? 'bg-indigo-50/50' : ''
+                      }`}
                   >
                     <div className="flex min-w-0 items-center gap-2.5">
                       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-xs font-semibold text-slate-700">
@@ -1075,11 +1029,10 @@ export function EditarCursoPage() {
                         </p>
                         <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
                           <span
-                            className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
-                              esCuestionario
-                                ? 'bg-amber-50 text-amber-700'
-                                : 'bg-sky-50 text-sky-700'
-                            }`}
+                            className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${esCuestionario
+                              ? 'bg-amber-50 text-amber-700'
+                              : 'bg-sky-50 text-sky-700'
+                              }`}
                           >
                             {esCuestionario ? 'Cuestionario' : 'Contenido'}
                           </span>
@@ -1117,11 +1070,10 @@ export function EditarCursoPage() {
                         <button
                           type="button"
                           onClick={() => abrirEditorPreguntas(leccion)}
-                          className={`inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
-                            activo
-                              ? 'bg-indigo-600 text-white'
-                              : 'border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100'
-                          }`}
+                          className={`inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${activo
+                            ? 'bg-indigo-600 text-white'
+                            : 'border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100'
+                            }`}
                         >
                           <HelpCircle className="h-3.5 w-3.5" />
                           <span>Preguntas</span>
@@ -1191,11 +1143,10 @@ export function EditarCursoPage() {
           {preguntaFeedback.mensaje && (
             <div
               role={preguntaFeedback.tipo === 'error' ? 'alert' : 'status'}
-              className={`flex items-start gap-2 rounded-lg border p-3 text-xs ${
-                preguntaFeedback.tipo === 'error'
-                  ? 'border-red-200 bg-red-50 text-red-700'
-                  : 'border-emerald-200 bg-emerald-50 text-emerald-700'
-              }`}
+              className={`flex items-start gap-2 rounded-lg border p-3 text-xs ${preguntaFeedback.tipo === 'error'
+                ? 'border-red-200 bg-red-50 text-red-700'
+                : 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                }`}
             >
               {preguntaFeedback.tipo === 'error' ? (
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
@@ -1373,11 +1324,10 @@ export function EditarCursoPage() {
                           return (
                             <li
                               key={opIdx}
-                              className={`flex items-center justify-between rounded-lg px-3 py-1.5 text-xs ${
-                                esCorrecta
-                                  ? 'bg-emerald-50 font-medium text-emerald-800'
-                                  : 'bg-slate-50 text-slate-600'
-                              }`}
+                              className={`flex items-center justify-between rounded-lg px-3 py-1.5 text-xs ${esCorrecta
+                                ? 'bg-emerald-50 font-medium text-emerald-800'
+                                : 'bg-slate-50 text-slate-600'
+                                }`}
                             >
                               <span>{opcion}</span>
                               {esCorrecta && (

@@ -298,3 +298,59 @@ export const eliminarCurso = async (id, instructorId) => {
     );
 
 };
+
+// Consultar un curso completo para su instructor
+export const obtenerCursoInstructor = async (
+    id,
+    instructorId
+) => {
+
+    const cursoId = Number(id);
+
+    // Validar identificador
+    if (!Number.isSafeInteger(cursoId) || cursoId <= 0) {
+        throw new AppError('ID de curso invalido', 400);
+    }
+
+    // Consultar el curso y sus lecciones
+    const curso = await cursoRepository.buscarPorIdConLecciones(
+        cursoId
+    );
+
+    if (!curso) {
+        throw new AppError('Curso no encontrado', 404);
+    }
+
+    // Verificar que pertenezca al instructor autenticado
+    if (curso.instructorId !== instructorId) {
+
+        throw new AppError(
+            'No tienes permiso para consultar este curso',
+            403
+        );
+
+    }
+
+    // Devolver los datos necesarios para el editor
+    return {
+        id: curso.id,
+        titulo: curso.titulo,
+        descripcion: curso.descripcion,
+        categoria: curso.categoria,
+        nivel: curso.nivel,
+        estado: curso.estado,
+        instructorId: curso.instructorId,
+        creadoEn: curso.creadoEn,
+
+        lecciones: curso.lecciones.map((leccion) => ({
+            id: leccion.id,
+            titulo: leccion.titulo,
+            tipo: leccion.tipo,
+            contenido: leccion.contenido,
+            videoUrl: leccion.videoUrl,
+            orden: leccion.orden,
+            notaMinima: leccion.notaMinima
+        }))
+    };
+
+};

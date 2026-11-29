@@ -133,6 +133,16 @@ export async function getCursoDetalleRequest(id) {
 
 // ---------- Servicios del instructor: cursos (MA-19, MA-22, MA-23, MA-31) ----------
 
+// GET /instructor/cursos/:id
+// Consultar curso propio con todas sus lecciones
+export async function getCursoInstructorDetalleRequest(id) {
+
+  const { data } = await api.get(`/instructor/cursos/${id}`);
+
+  return data;
+
+}
+
 // GET /instructor/cursos?page=&limit=&estado= -> { datos, paginacion }
 export async function getInstructorCursosRequest({ page = 1, limit = 10, estado } = {}) {
   const params = { page, limit };
@@ -200,11 +210,12 @@ export async function eliminarLeccionRequest(leccionId) {
   return data;
 }
 
-// PUT /cursos/:id/lecciones/orden -> reordenar lecciones de un curso
+// PATCH /cursos/:id/lecciones/orden -> reordenar lecciones
 export async function reordenarLeccionesRequest(cursoId, lecciones) {
-  const { data } = await api.put(`/cursos/${cursoId}/lecciones/orden`, {
+  const { data } = await api.patch(`/cursos/${cursoId}/lecciones/orden`, {
     lecciones,
   });
+
   return data;
 }
 
