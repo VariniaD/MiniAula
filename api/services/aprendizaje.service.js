@@ -18,7 +18,7 @@ const validarId = (id) => {
 
 
 // Verificar si el estudiante puede acceder a la leccion
-const verificarAcceso = async (idLeccion, estudianteId) => {
+export const verificarAcceso = async (idLeccion, estudianteId) => {
 
     const leccionId = validarId(idLeccion);
 

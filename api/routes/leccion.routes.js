@@ -18,6 +18,10 @@ import { obtenerLeccion, completarLeccion } from '../controllers/aprendizaje.con
 
 import verificarInscripcionLeccion from '../middlewares/inscripcion.middleware.js';
 
+import {rendirCuestionarioSchema} from '../schemas/intento.schema.js';
+
+import {rendirCuestionario} from '../controllers/intento.controller.js';
+
 // Rutas asociadas a cursos
 const leccionesDeCurso = Router();
 
@@ -86,6 +90,16 @@ lecciones.post(
     autorizarRoles('estudiante'),
     verificarInscripcionLeccion,
     completarLeccion
+);
+
+// Rendir un cuestionario
+lecciones.post(
+    '/:id/intentos',
+    autenticar,
+    autorizarRoles('estudiante'),
+    verificarInscripcionLeccion,
+    validar(rendirCuestionarioSchema),
+    rendirCuestionario
 );
 
 export {
