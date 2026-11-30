@@ -47,116 +47,142 @@ MiniAula/
 │   ├── contrato-api.md                 # Contrato de endpoints y formato de errores
 │   ├── MiniAula.postman_collection.json # Colección Postman v2.1 importable
 │   └── openapi.yaml                    # Especificación OpenAPI 3.0.3
-├── docker-compose.yml          # Servicio de base de datos MySQL 8.4 con volumen
+├── docker-compose.yml          # Orquestación de MySQL, API y frontend
 ├── .env.example                # Plantilla de variables de entorno del monorepo
 └── README.md
 ```
 
 ---
-
 ## Requisitos previos
 
-- **Docker** y **Docker Compose**
-- **Node.js 20+** y **npm** (para desarrollo local y ejecución de migraciones/seed)
+Para ejecutar MiniAula se necesita:
+
+- Docker Desktop instalado y en funcionamiento.
+- Docker Compose (incluido en Docker Desktop).
+- Puerto `8080` disponible.
+
+**Nota:** No es necesario instalar Node.js, npm ni MySQL en el equipo para ejecutar el proyecto mediante Docker.
+
+---
+
+## Cómo levantar el proyecto con Docker
+
+MiniAula utiliza Docker Compose para ejecutar tres servicios:
+
+| Servicio | Tecnología | Función |
+|---|---|---|
+| `db` | MySQL 8.4 | Almacena los datos del sistema. |
+| `api` | Node.js + Express | Ejecuta la API REST y las reglas de negocio. |
+| `web` | React + Nginx | Publica la interfaz y comunica las solicitudes con la API. |
+
+### 1. Iniciar el proyecto
+
+Abre una terminal desde la carpeta principal de MiniAula y ejecuta:
+
+```powershell
+docker compose up -d --build
+```
+
+Este comando construye e inicia los tres servicios.
+
+Durante el inicio, el backend ejecuta automáticamente:
+
+- Las migraciones de Sequelize.
+- El seed de demostración.
+- El servidor Express.
+
+No es necesario ejecutar estos procesos manualmente.
+
+### 2. Verificar los servicios
+
+Ejecuta:
+
+```powershell
+docker compose ps
+```
+
+Los servicios deben aparecer iniciados y los que tienen comprobación de salud deben alcanzar el estado `healthy`.
+
+Para consultar los registros del backend:
+
+```powershell
+docker compose logs --tail 80 api
+```
+
+### 3. Acceder a MiniAula
+
+Una vez iniciados los servicios, abre en el navegador:
+
+**Aplicación web:**
+
+http://localhost:8080
+
+**Verificación de la API:**
+
+http://localhost:8080/api/health
+
+Nginx sirve el frontend y redirige las solicitudes `/api` al backend Express.
+
+---
+
+## Cómo detener y volver a iniciar el proyecto
+
+### Detener los servicios
+
+```powershell
+docker compose stop
+```
+
+Este comando detiene los contenedores sin eliminar los datos almacenados.
+
+### Volver a iniciar los servicios
+
+```powershell
+docker compose up -d
+```
+
+### Detener y eliminar los contenedores
+
+```powershell
+docker compose down
+```
+
+Los datos de MySQL se mantienen en un volumen persistente de Docker.
+
+**Importante:** No utilizar `docker compose down -v` si se desea conservar la información de la base de datos, porque elimina también los volúmenes del proyecto.
 
 ---
 
 ## Configuración de variables de entorno
 
-1. En la raíz del repositorio, copia `.env.example` a `.env`:
+Para realizar una demostración local desde una copia nueva del repositorio, **no es obligatorio crear archivos `.env`**.
 
-```bash
-cp .env.example .env
-```
+El archivo `docker-compose.yml` contiene valores predeterminados de demostración y configura automáticamente las conexiones entre MySQL, Express y Nginx.
 
-Variables principales en `.env`:
+Si es necesario personalizar las credenciales, se puede utilizar `.env.example` como referencia para crear un archivo `.env` en la raíz del proyecto.
 
-```dotenv
-MYSQL_ROOT_PASSWORD=cambiar_clave_root
-MYSQL_DATABASE=miniaula
-MYSQL_USER=miniaula_user
-MYSQL_PASSWORD=cambiar_clave_usuario
+Las variables principales son:
 
-DB_HOST=localhost
-DB_PORT=3307
+- `MYSQL_ROOT_PASSWORD`: contraseña del administrador de MySQL.
+- `MYSQL_DATABASE`: nombre de la base de datos.
+- `MYSQL_USER`: usuario de MySQL.
+- `MYSQL_PASSWORD`: contraseña del usuario de MySQL.
+- `JWT_SECRET`: clave utilizada para firmar los tokens JWT.
+- `SEED_DEMO_PASSWORD`: contraseña de los usuarios de demostración.
 
-PORT=3000
-CORS_ORIGIN=http://localhost:5173
+**Seguridad:** Los valores predeterminados son exclusivos para pruebas locales. No deben utilizarse en producción. Las contraseñas y claves reales deben ser seguras y mantenerse fuera del repositorio.
 
-JWT_SECRET=colocar_clave_secreta
-JWT_EXPIRES_IN=1d
-
-SEED_DEMO_PASSWORD=DemoPass123!
-```
-
-2. En la carpeta `web/`, copia `web/.env.example` a `web/.env`:
-
-```bash
-cp web/.env.example web/.env
-```
-
-```dotenv
-VITE_API_URL=http://localhost:3000/api
-```
-
-> Nunca subas archivos `.env` al repositorio (están ignorados en `.gitignore`).
-
----
-
-## Cómo levantar el proyecto
-
-### 1. Base de datos con Docker Compose
-
-Desde la raíz del monorepo:
-
-```bash
-docker compose up -d
-```
-
-Esto inicia el contenedor `miniaula_mysql` (MySQL 8.4) expuesto en el puerto local `3307` con volumen persistente `miniaula_db_data`.
-
-### 2. Migraciones y datos de prueba (seed)
-
-Instala las dependencias del backend, ejecuta las migraciones de Sequelize y corre el seed de demostración:
-
-```bash
-cd api
-npm install
-npx sequelize-cli db:migrate
-npm run seed:demo
-```
-
-> El script `api/seeds/demo.js` lee `SEED_DEMO_PASSWORD` (mínimo 8 caracteres) desde `.env` y es idempotente (puede ejecutarse más de una vez sin duplicar registros).
-
-### 3. Ejecutar en desarrollo local
-
-- **Backend (`api/`):**
-  ```bash
-  cd api
-  npm run dev
-  ```
-  Disponible en `http://localhost:3000` (health check en `GET http://localhost:3000/api/health`).
-
-- **Frontend (`web/`):**
-  ```bash
-  cd web
-  npm install
-  npm run dev
-  ```
-  Disponible en `http://localhost:5173`.
-
-### 4. Construir imagen Docker del frontend (Nginx multi-etapa)
-
-```bash
-docker build -t miniaula-web --build-arg VITE_API_URL=http://localhost:3000/api ./web
-docker run -p 8080:80 miniaula-web
-```
+Para ejecutar el frontend con Docker tampoco es necesario crear `web/.env`, porque Docker configura `VITE_API_URL=/api` durante su construcción.
 
 ---
 
 ## Usuarios de prueba (Seed de demostración)
 
-Todos los usuarios creados por `npm run seed:demo` comparten la contraseña configurada en la variable `SEED_DEMO_PASSWORD` de tu `.env` (por ejemplo `DemoPass123!`):
+Al iniciar MiniAula con Docker Compose, el backend ejecuta automáticamente el seed de demostración y configura los usuarios y cursos necesarios para realizar las pruebas.
+
+Todos los usuarios utilizan la contraseña definida en `SEED_DEMO_PASSWORD`.
+
+**Contraseña predeterminada para la demostración local:** `DemoPass123!`
 
 | Rol | Nombre | Email |
 |---|---|---|
@@ -166,10 +192,27 @@ Todos los usuarios creados por `npm run seed:demo` comparten la contraseña conf
 | **Estudiante** | Estudiante Demo 2 | `estudiante.demo2@example.com` |
 | **Estudiante** | Estudiante Demo 3 | `estudiante.demo3@example.com` |
 
-El seed crea además **3 cursos publicados** con **5 lecciones cada uno** (4 de contenido + 1 cuestionario final con nota mínima `70` y 2 preguntas):
-- `DEMO - Microsoft Excel` (`instructor.demo1@example.com`)
-- `DEMO - Fundamentos de Programacion` (`instructor.demo1@example.com`)
-- `DEMO - Bases de Datos` (`instructor.demo2@example.com`)
+### Cursos de demostración
+
+El seed configura **6 cursos publicados**, distribuidos entre los dos instructores:
+
+1. `DEMO - Microsoft Excel` — Instructor Demo 1.
+2. `DEMO - Fundamentos de Programacion` — Instructor Demo 1.
+3. `DEMO - Bases de Datos` — Instructor Demo 2.
+4. `DEMO - Introduccion a HTML y CSS` — Instructor Demo 1.
+5. `DEMO - Analisis de Datos` — Instructor Demo 1.
+6. `DEMO - Seguridad Informatica` — Instructor Demo 2.
+
+Cada curso contiene:
+
+- **4 lecciones de contenido.**
+- **1 cuestionario final.**
+- **2 preguntas de opción múltiple.**
+- **Nota mínima de aprobación: 70.**
+
+El seed utiliza operaciones que evitan duplicar los usuarios, cursos, lecciones y preguntas de demostración cuando se ejecuta nuevamente.
+
+**Nota de seguridad:** Estas credenciales son exclusivas para pruebas locales y no deben utilizarse en un entorno de producción.
 
 ---
 
@@ -195,14 +238,16 @@ Documentación detallada disponible en:
 | `POST` | `/api/lecciones/:id/completar` | Estudiante inscrito | Marcar lección de contenido como completada |
 | `POST` | `/api/lecciones/:id/intentos` | Estudiante inscrito | Rendir cuestionario (máx. 3 intentos) |
 | `GET` | `/api/instructor/cursos` | Instructor | Listar cursos propios con filtro por estado |
+| `GET` | `/api/instructor/cursos/:id` | Instructor dueño | Consultar los datos de un curso propio |
 | `POST` | `/api/cursos` | Instructor | Crear curso en borrador |
 | `PUT` / `DELETE` | `/api/cursos/:id` | Instructor dueño | Editar o eliminar curso sin inscritos |
 | `PATCH` | `/api/cursos/:id/estado` | Instructor dueño | Publicar (mín. 1 lección) o archivar curso |
 | `POST` | `/api/cursos/:id/lecciones` | Instructor dueño | Crear lección de contenido |
 | `PUT` / `DELETE` | `/api/lecciones/:id` | Instructor dueño | Editar o eliminar lección de contenido |
-| `PUT` | `/api/cursos/:id/lecciones/orden` | Instructor dueño | Reordenar lecciones del curso |
+| `PUT` / `PATCH` | `/api/cursos/:id/lecciones/orden` | Instructor dueño | Reordenar lecciones del curso |
 | `POST` | `/api/cursos/:id/cuestionarios` | Instructor dueño | Crear lección tipo cuestionario |
 | `GET` / `POST` | `/api/cuestionarios/:id/preguntas` | Instructor dueño | Listar o crear preguntas de opción múltiple |
+| `POST` | `/api/lecciones/:id/preguntas` | Instructor dueño | Crear preguntas desde una lección de tipo cuestionario |
 | `PUT` / `DELETE` | `/api/preguntas/:id` | Instructor dueño | Editar o eliminar pregunta |
 | `GET` | `/api/instructor/cursos/:id/resumen` | Instructor dueño | Panel de métricas del curso |
 
