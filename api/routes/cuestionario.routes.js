@@ -6,6 +6,8 @@ import autorizarRoles from '../middlewares/role.middleware.js';
 
 import validar from '../middlewares/validate.middleware.js';
 
+import { idParamSchema } from '../schemas/params.schema.js';
+
 import {
     crearCuestionarioSchema
 } from '../schemas/cuestionario.schema.js';
@@ -39,6 +41,7 @@ cuestionariosDeCurso.post(
     '/:id/cuestionarios',
     autenticar,
     autorizarRoles('instructor'),
+    validar(idParamSchema, 'params'),
     validar(crearCuestionarioSchema),
     crearCuestionario
 );
@@ -49,6 +52,7 @@ cuestionarios.post(
     '/:id/preguntas',
     autenticar,
     autorizarRoles('instructor'),
+    validar(idParamSchema, 'params'),
     validar(crearPreguntaSchema),
     crearPregunta
 );
@@ -59,6 +63,7 @@ cuestionarios.get(
     '/:id/preguntas',
     autenticar,
     autorizarRoles('instructor'),
+    validar(idParamSchema, 'params'),
     listarPreguntas
 );
 
@@ -68,6 +73,7 @@ preguntas.put(
     '/:id',
     autenticar,
     autorizarRoles('instructor'),
+    validar(idParamSchema, 'params'),
     validar(editarPreguntaSchema),
     editarPregunta
 );
@@ -78,6 +84,7 @@ preguntas.delete(
     '/:id',
     autenticar,
     autorizarRoles('instructor'),
+    validar(idParamSchema, 'params'),
     eliminarPregunta
 );
 

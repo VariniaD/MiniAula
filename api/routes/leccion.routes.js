@@ -22,6 +22,8 @@ import {rendirCuestionarioSchema} from '../schemas/intento.schema.js';
 
 import {rendirCuestionario} from '../controllers/intento.controller.js';
 
+import { idParamSchema } from '../schemas/params.schema.js';
+
 // Rutas asociadas a cursos
 const leccionesDeCurso = Router();
 
@@ -34,6 +36,7 @@ leccionesDeCurso.post(
     '/:id/lecciones',
     autenticar,
     autorizarRoles('instructor'),
+    validar(idParamSchema, 'params'),
     validar(crearLeccionSchema),
     crearLeccion
 );
@@ -43,6 +46,7 @@ leccionesDeCurso.put(
     '/:id/lecciones/orden',
     autenticar,
     autorizarRoles('instructor'),
+    validar(idParamSchema, 'params'),
     validar(reordenarLeccionesSchema),
     reordenarLecciones
 );
@@ -53,6 +57,7 @@ leccionesDeCurso.patch(
     '/:id/lecciones/orden',
     autenticar,
     autorizarRoles('instructor'),
+    validar(idParamSchema, 'params'),
     validar(reordenarLeccionesSchema),
     reordenarLecciones
 );
@@ -62,6 +67,7 @@ lecciones.put(
     '/:id',
     autenticar,
     autorizarRoles('instructor'),
+    validar(idParamSchema, 'params'),
     validar(editarLeccionSchema),
     editarLeccion
 );
@@ -72,6 +78,7 @@ lecciones.delete(
     '/:id',
     autenticar,
     autorizarRoles('instructor'),
+    validar(idParamSchema, 'params'),
     eliminarLeccion
 );
 
@@ -80,6 +87,7 @@ lecciones.post(
     '/:id/preguntas',
     autenticar,
     autorizarRoles('instructor'),
+    validar(idParamSchema, 'params'),
     validar(crearPreguntaSchema),
     crearPregunta
 );
@@ -89,6 +97,7 @@ lecciones.get(
     '/:id',
     autenticar,
     autorizarRoles('estudiante'),
+    validar(idParamSchema, 'params'),
     verificarInscripcionLeccion,
     obtenerLeccion
 );
@@ -98,6 +107,7 @@ lecciones.post(
     '/:id/completar',
     autenticar,
     autorizarRoles('estudiante'),
+    validar(idParamSchema, 'params'),
     verificarInscripcionLeccion,
     completarLeccion
 );
@@ -107,6 +117,7 @@ lecciones.post(
     '/:id/intentos',
     autenticar,
     autorizarRoles('estudiante'),
+    validar(idParamSchema, 'params'),
     verificarInscripcionLeccion,
     validar(rendirCuestionarioSchema),
     rendirCuestionario
