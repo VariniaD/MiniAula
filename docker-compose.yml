@@ -53,6 +53,8 @@ services:
 
       CORS_ORIGIN: http://localhost:8080
 
+      TRUST_PROXY: "1"
+
     command: >
       sh -c "
       npm run db:migrate &&
@@ -60,8 +62,8 @@ services:
       npm start
       "
 
-    ports:
-      - "3001:3000"
+    expose:
+      - "3000"
 
     healthcheck:
       test:

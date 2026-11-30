@@ -412,7 +412,7 @@ const ejecutarSeed = async () => {
 
     console.log('Seed de demostracion ejecutado correctamente');
     console.log('Usuarios: 2 instructores y 3 estudiantes');
-    console.log('Cursos: 3 publicados');
+    console.log(`Cursos configurados en el seed: ${cursosDemo.length}`);
     console.log('Lecciones: 5 por curso');
     console.log('Cuestionarios: 1 por curso');
 };

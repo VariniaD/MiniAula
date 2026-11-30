@@ -20,6 +20,10 @@ dotenv.config({
 });
 
 const app = express();
+// Confiar en Nginx cuando la API se ejecuta mediante Docker
+if (process.env.TRUST_PROXY === '1') {
+    app.set('trust proxy', 1);
+}
 
 // Puerto donde funcionará nuestro backend
 const PORT = process.env.PORT || 3000;
