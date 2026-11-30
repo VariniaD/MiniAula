@@ -12,6 +12,8 @@ import validar from '../middlewares/validate.middleware.js';
 
 import { idParamSchema } from '../schemas/params.schema.js';
 
+import verificarPropiedadCurso from '../middlewares/propiedad.middleware.js';
+
 import {
     crearCursoSchema,
     editarCursoSchema,
@@ -67,8 +69,9 @@ router.put(
     '/:id',
     autenticar,
     autorizarRoles('instructor'),
-    validar(editarCursoSchema),
     validar(idParamSchema, 'params'),
+    verificarPropiedadCurso,
+    validar(editarCursoSchema),
     cursoController.editarCurso
 );
 
@@ -77,8 +80,9 @@ router.patch(
     '/:id/estado',
     autenticar,
     autorizarRoles('instructor'),
-    validar(cambiarEstadoCursoSchema),
     validar(idParamSchema, 'params'),
+    verificarPropiedadCurso,
+    validar(cambiarEstadoCursoSchema),
     cursoController.cambiarEstadoCurso
 );
 
@@ -88,6 +92,7 @@ router.delete(
     autenticar,
     autorizarRoles('instructor'),
     validar(idParamSchema, 'params'),
+    verificarPropiedadCurso,
     cursoController.eliminarCurso
 );
 

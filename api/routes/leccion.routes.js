@@ -24,6 +24,8 @@ import {rendirCuestionario} from '../controllers/intento.controller.js';
 
 import { idParamSchema } from '../schemas/params.schema.js';
 
+import verificarPropiedadCurso, { verificarPropiedadLeccion } from '../middlewares/propiedad.middleware.js';
+
 // Rutas asociadas a cursos
 const leccionesDeCurso = Router();
 
@@ -37,6 +39,7 @@ leccionesDeCurso.post(
     autenticar,
     autorizarRoles('instructor'),
     validar(idParamSchema, 'params'),
+    verificarPropiedadCurso,
     validar(crearLeccionSchema),
     crearLeccion
 );
@@ -47,6 +50,7 @@ leccionesDeCurso.put(
     autenticar,
     autorizarRoles('instructor'),
     validar(idParamSchema, 'params'),
+    verificarPropiedadCurso,
     validar(reordenarLeccionesSchema),
     reordenarLecciones
 );
@@ -58,6 +62,7 @@ leccionesDeCurso.patch(
     autenticar,
     autorizarRoles('instructor'),
     validar(idParamSchema, 'params'),
+    verificarPropiedadCurso,
     validar(reordenarLeccionesSchema),
     reordenarLecciones
 );
@@ -68,17 +73,18 @@ lecciones.put(
     autenticar,
     autorizarRoles('instructor'),
     validar(idParamSchema, 'params'),
+    verificarPropiedadLeccion,
     validar(editarLeccionSchema),
     editarLeccion
 );
 
-
-// Eliminar una lección
+// Eliminar una leccion
 lecciones.delete(
     '/:id',
     autenticar,
     autorizarRoles('instructor'),
     validar(idParamSchema, 'params'),
+    verificarPropiedadLeccion,
     eliminarLeccion
 );
 
@@ -88,6 +94,7 @@ lecciones.post(
     autenticar,
     autorizarRoles('instructor'),
     validar(idParamSchema, 'params'),
+    verificarPropiedadLeccion,
     validar(crearPreguntaSchema),
     crearPregunta
 );
