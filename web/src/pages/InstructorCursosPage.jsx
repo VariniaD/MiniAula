@@ -23,7 +23,8 @@ import {
   getInstructorCursosRequest,
 } from '../services/api';
 
-const LIMITE_POR_PAGINA = 10;
+// Cantidad de cursos del instructor solicitados por pagina
+const LIMITE_POR_PAGINA = 3;
 
 const FILTROS_ESTADO = [
   { value: '', label: 'Todos' },
