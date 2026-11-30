@@ -288,7 +288,7 @@ Documentación detallada disponible en:
 ---
 ## Video de demostración y autoras
 
-- **Video de demostración del proyecto:** [Ver video en Google Drive](https://drive.google.com/file/d/1hQUm-mQ1b4LHsuHsYZyB6BhQDZIQPls5/view?usp=sharing)
+- **Video de demostración del proyecto:** [Ver video en YouTube](https://youtu.be/65FIguDwvpg)
 
 - **Autoras:**
   - Gabriela Delgado (`VariniaD`)
