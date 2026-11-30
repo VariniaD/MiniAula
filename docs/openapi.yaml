@@ -185,7 +185,7 @@ paths:
           name: limit
           schema: { type: integer, minimum: 1, maximum: 50, default: 10 }
       responses:
-        '200': { description: Listado paginado { datos, paginacion } }
+        '200': { description: "Listado paginado { datos, paginacion }" }
     post:
       tags: [Instructor]
       security: [{ bearerAuth: [] }]
@@ -444,7 +444,7 @@ paths:
                       preguntaId: { type: integer }
                       indiceOpcion: { type: integer, minimum: 0 }
       responses:
-        '201': { description: Calificación { nota, aprobado, mejorNota, intentos, intentosRestantes, completada } }
+        '200': { description: "Calificación { nota, aprobado, mejorNota, intentos, intentosRestantes, completada }" }
         '403': { description: Cuestionario bloqueado }
         '409': { description: Máximo de 3 intentos alcanzado }
 
@@ -522,7 +522,7 @@ paths:
           name: estado
           schema: { type: string, enum: [borrador, publicado, archivado] }
       responses:
-        '200': { description: Listado paginado { datos, paginacion } }
+        '200': { description: "Listado paginado { datos, paginacion }" }
 
   /instructor/cursos/{id}/resumen:
     get:
