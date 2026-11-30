@@ -10,6 +10,8 @@ import autorizarRoles from '../middlewares/role.middleware.js';
 
 import validar from '../middlewares/validate.middleware.js';
 
+import { idParamSchema } from '../schemas/params.schema.js';
+
 import {
     crearCursoSchema,
     editarCursoSchema,
@@ -31,12 +33,14 @@ router.get(
     '/:id/progreso',
     autenticar,
     autorizarRoles('estudiante'),
+    validar(idParamSchema, 'params'),
     cursoController.obtenerProgresoCurso
 );
 
-// Detalle público de curso publicado con temario sin contenido 
+// Detalle público de curso publicado con temario sin contenido
 router.get(
     '/:id',
+    validar(idParamSchema, 'params'),
     cursoController.obtenerDetallePublico
 );
 
@@ -45,6 +49,7 @@ router.post(
     '/:id/inscripcion',
     autenticar,
     autorizarRoles('estudiante'),
+    validar(idParamSchema, 'params'),
     inscripcionController.inscribirse
 );
 
@@ -63,6 +68,7 @@ router.put(
     autenticar,
     autorizarRoles('instructor'),
     validar(editarCursoSchema),
+    validar(idParamSchema, 'params'),
     cursoController.editarCurso
 );
 
@@ -72,6 +78,7 @@ router.patch(
     autenticar,
     autorizarRoles('instructor'),
     validar(cambiarEstadoCursoSchema),
+    validar(idParamSchema, 'params'),
     cursoController.cambiarEstadoCurso
 );
 
@@ -80,6 +87,7 @@ router.delete(
     '/:id',
     autenticar,
     autorizarRoles('instructor'),
+    validar(idParamSchema, 'params'),
     cursoController.eliminarCurso
 );
 
