@@ -286,10 +286,10 @@ Documentación detallada disponible en:
 - [ ] Confirmar que cualquier error de la API devuelve `{ error: { code, message, details } }`.
 
 ---
-
 ## Video de demostración y autoras
 
-- **Enlace al video de demostración (5–8 min):** _(Pendiente de agregar enlace de YouTube no listado o Google Drive con acceso para el docente)_
+- **Video de demostración del proyecto:** [Ver video en Google Drive](https://drive.google.com/file/d/1hQUm-mQ1b4LHsuHsYZyB6BhQDZIQPls5/view?usp=sharing)
+
 - **Autoras:**
   - Gabriela Delgado (`VariniaD`)
-  - Natalia Vargas(`vargaszentenonatalia`)
+  - Natalia Vargas (`vargaszentenonatalia`)
