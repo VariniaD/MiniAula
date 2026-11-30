@@ -8,6 +8,11 @@ import validar from '../middlewares/validate.middleware.js';
 
 import { idParamSchema } from '../schemas/params.schema.js';
 
+import verificarPropiedadCurso, {
+    verificarPropiedadLeccion,
+    verificarPropiedadPregunta
+} from '../middlewares/propiedad.middleware.js';
+
 import {
     crearCuestionarioSchema
 } from '../schemas/cuestionario.schema.js';
@@ -42,6 +47,7 @@ cuestionariosDeCurso.post(
     autenticar,
     autorizarRoles('instructor'),
     validar(idParamSchema, 'params'),
+    verificarPropiedadCurso,
     validar(crearCuestionarioSchema),
     crearCuestionario
 );
@@ -53,6 +59,7 @@ cuestionarios.post(
     autenticar,
     autorizarRoles('instructor'),
     validar(idParamSchema, 'params'),
+    verificarPropiedadLeccion,
     validar(crearPreguntaSchema),
     crearPregunta
 );
@@ -64,6 +71,7 @@ cuestionarios.get(
     autenticar,
     autorizarRoles('instructor'),
     validar(idParamSchema, 'params'),
+    verificarPropiedadLeccion,
     listarPreguntas
 );
 
@@ -74,6 +82,7 @@ preguntas.put(
     autenticar,
     autorizarRoles('instructor'),
     validar(idParamSchema, 'params'),
+    verificarPropiedadPregunta,
     validar(editarPreguntaSchema),
     editarPregunta
 );
@@ -85,6 +94,7 @@ preguntas.delete(
     autenticar,
     autorizarRoles('instructor'),
     validar(idParamSchema, 'params'),
+    verificarPropiedadPregunta,
     eliminarPregunta
 );
 
