@@ -15,7 +15,8 @@ import {
 import { useFetch } from '../hooks/useFetch';
 import { getCursosRequest } from '../services/api';
 
-const LIMITE_POR_PAGINA = 9;
+// Cantidad de cursos solicitados al backend por pagina
+const LIMITE_POR_PAGINA = 3;
 
 function textoLecciones(total) {
   const count = Number(total) || 0;

@@ -1,6 +1,6 @@
 import sequelize from '../config/database.js';
 
-import {Usuario,Curso,Leccion,Pregunta} from '../models/index.js';
+import { Usuario, Curso, Leccion, Pregunta } from '../models/index.js';
 
 import { hashearPassword } from '../utils/password.utils.js';
 
@@ -138,7 +138,121 @@ const cursosDemo = [
                 indiceCorrecto: 0
             }
         ]
+    },
+    {
+        titulo: 'DEMO - Introduccion a HTML y CSS',
+        descripcion: 'Aprende a crear y dar estilo a paginas web.',
+        categoria: 'Tecnologia',
+        nivel: 'basico',
+        instructorEmail: 'instructor.demo1@example.com',
+
+        temas: [
+            'Introduccion al desarrollo web',
+            'Estructura basica de HTML',
+            'Etiquetas y elementos HTML',
+            'Introduccion a CSS'
+        ],
+
+        preguntas: [
+            {
+                enunciado: 'Que lenguaje define la estructura de una pagina web?',
+                opciones: [
+                    'HTML',
+                    'CSS',
+                    'SQL',
+                    'Python'
+                ],
+                indiceCorrecto: 0
+            },
+            {
+                enunciado: 'Que propiedad CSS cambia el color del texto?',
+                opciones: [
+                    'font-size',
+                    'color',
+                    'margin',
+                    'display'
+                ],
+                indiceCorrecto: 1
+            }
+        ]
+    },
+
+    {
+        titulo: 'DEMO - Analisis de Datos',
+        descripcion: 'Aprende los conceptos basicos del analisis de datos.',
+        categoria: 'Ofimatica',
+        nivel: 'basico',
+        instructorEmail: 'instructor.demo1@example.com',
+
+        temas: [
+            'Introduccion al analisis de datos',
+            'Tipos de datos',
+            'Limpieza y organizacion de datos',
+            'Tablas y graficos'
+        ],
+
+        preguntas: [
+            {
+                enunciado: 'Que representa una fila en una tabla de datos?',
+                opciones: [
+                    'Un registro',
+                    'Una funcion',
+                    'Una hoja',
+                    'Un grafico'
+                ],
+                indiceCorrecto: 0
+            },
+            {
+                enunciado: 'Que herramienta permite resumir grandes cantidades de datos?',
+                opciones: [
+                    'Tabla dinamica',
+                    'Barra de tareas',
+                    'Bloc de notas',
+                    'Explorador de archivos'
+                ],
+                indiceCorrecto: 0
+            }
+        ]
+    },
+
+    {
+        titulo: 'DEMO - Seguridad Informatica',
+        descripcion: 'Conoce los principios basicos de la seguridad informatica.',
+        categoria: 'Tecnologia',
+        nivel: 'basico',
+        instructorEmail: 'instructor.demo2@example.com',
+
+        temas: [
+            'Introduccion a la seguridad informatica',
+            'Amenazas y vulnerabilidades',
+            'Contrasenas y autenticacion',
+            'Buenas practicas de seguridad'
+        ],
+
+        preguntas: [
+            {
+                enunciado: 'Que es phishing?',
+                opciones: [
+                    'Un intento de engaño para robar datos',
+                    'Una copia de seguridad',
+                    'Una actualizacion del sistema',
+                    'Un programa antivirus'
+                ],
+                indiceCorrecto: 0
+            },
+            {
+                enunciado: 'Cual es una buena practica de seguridad?',
+                opciones: [
+                    'Compartir contrasenas',
+                    'Utilizar contrasenas seguras',
+                    'Desactivar actualizaciones',
+                    'Abrir enlaces desconocidos'
+                ],
+                indiceCorrecto: 1
+            }
+        ]
     }
+
 ];
 
 // Crear los datos de demostracion
